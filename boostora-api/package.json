@@ -1,0 +1,59 @@
+{
+  "name": "boostora-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit",
+    "admin:create": "tsx src/scripts/admin-tools.ts create-admin",
+    "user:activate": "tsx src/scripts/admin-tools.ts activate-user",
+    "tasks:recount": "tsx src/scripts/recount-task-spots.ts",
+    "storage:check": "tsx src/scripts/storage-check.ts",
+    "storage:sweep": "tsx src/scripts/sweep-proofs.ts",
+    "qa:static": "node ../scripts/qa-static.mjs",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "db:validate": "prisma validate",
+    "db:baseline": "node scripts/make-baseline.mjs",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "check": "npm run db:validate && npm run prisma:generate && npm run typecheck && npm test && npm run build",
+    "admin:2fa-recovery": "tsx src/scripts/admin-2fa-recovery.ts",
+    "worker": "node dist/worker.js",
+    "preflight:production": "npm run db:validate && npm run prisma:generate && npm run typecheck && npm test && npm run build",
+    "check:deployment": "npm run db:validate && npm run prisma:generate && npm run typecheck && npm test && npm run build && npm run smoke",
+    "test:integration": "node scripts/run-integration.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.2.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "helmet": "^8.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.7",
+    "prisma": "^6.2.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "prisma": {
+    "seed": "tsx src/scripts/seed.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

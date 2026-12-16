@@ -1,0 +1,531 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType { EARNER ADVERTISER ADMIN }
+enum AuthTokenType { EMAIL_VERIFY PASSWORD_RESET }
+enum AccountStatus { ACTIVE PENDING_VERIFICATION RESTRICTED SUSPENDED BANNED DEACTIVATED }
+enum TaskStatus { AVAILABLE PAUSED COMPLETED ARCHIVED }
+enum SubmissionStatus { PENDING APPROVED REJECTED CANCELLED }
+enum TaskStartStatus { STARTED SUBMITTED }
+enum CampaignStatus { DRAFT PENDING_APPROVAL APPROVED ACTIVE PAUSED COMPLETED STOPPED REJECTED CANCELLED }
+enum CampaignEventType { CREATED DRAFT_SAVED SUBMITTED APPROVED REJECTED COMPLETED QUANTITY_INCREASED PAUSED RESUMED CANCELLED STOPPED UNSPENT_REFUNDED REFUND_REQUESTED REFUND_APPROVED REFUND_REJECTED REFUND_REQUEST_CANCELLED }
+enum RefundRequestStatus { PENDING APPROVED REJECTED CANCELLED }
+enum TransactionType { TASK_REWARD REFERRAL_REWARD DEPOSIT CAMPAIGN_DEBIT WITHDRAWAL REFUND ADJUSTMENT }
+enum TransactionStatus { PENDING COMPLETED FAILED REVERSED }
+enum WithdrawalStatus { PENDING APPROVED PROCESSING PAID REJECTED FAILED }
+enum SocialPlatform { INSTAGRAM FACEBOOK TIKTOK YOUTUBE X MUSIC OTHER }
+enum SocialAccountStatus { PENDING VERIFIED REJECTED }
+enum CommissionStatus { PENDING PAID CANCELLED }
+enum CommissionSource { EARNER_TASK_REWARD ADVERTISER_DEPOSIT }
+enum TicketStatus { OPEN IN_PROGRESS AWAITING_USER RESOLVED CLOSED }
+enum TicketCategory { ACCOUNT TASKS PAYMENTS WITHDRAWALS CAMPAIGNS TECHNICAL OTHER }
+enum AnnouncementAudience { ALL EARNERS ADVERTISERS }
+enum ContactRequestStatus { NEW HANDLED }
+enum FraudSeverity { LOW MEDIUM HIGH }
+enum FraudFlagStatus { OPEN CONFIRMED DISMISSED }
+enum RestrictionAction { RESTRICT LIFT }
+
+model User {
+  id                String        @id @default(cuid())
+  firstName         String
+  lastName          String
+  username          String        @unique
+  email             String        @unique
+  passwordHash      String
+  accountType       AccountType
+  status            AccountStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt   DateTime?
+  passwordChangedAt DateTime?   // sessions issued before this stop working
+  referralCode      String        @unique
+  referredById      String?
+  referredBy        User?         @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals         User[]        @relation("UserReferrals")
+  referralAsReferrer Referral[]   @relation("ReferrerReferrals")
+  referralAsReferred Referral?    @relation("ReferredUserReferral")
+  commissionsEarned ReferralCommission[] @relation("CommissionReferrer")
+  supportTickets    SupportTicket[]
+  ticketMessages    TicketMessage[]
+  socialAccounts    SocialAccount[]
+  taskSubmissions   TaskSubmission[]
+  taskStarts        TaskStart[]
+  uploads           UploadedFile[]
+  fraudFlags        FraudFlag[]
+  restrictions      AccountRestriction[]
+  statusChanges     AccountStatusChange[]
+  campaigns         Campaign[]
+  refundRequests    RefundRequest[]
+  transactions      WalletTransaction[]
+  bankAccounts      BankAccount[]
+  withdrawals       Withdrawal[]
+  notifications     Notification[]
+  authTokens        AuthToken[]
+  apiKeys           ApiKey[]
+  auditEvents       AuditLog[]    @relation("ActorAudit")
+  /// Stage 41: when the person accepted the Terms, and which version. Null on accounts created before Stage 41.
+  termsAcceptedAt   DateTime?
+  termsVersion      String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  @@index([accountType, status])
+  @@index([createdAt])
+}
+
+model SocialAccount {
+  id               String              @id @default(cuid())
+  userId           String
+  user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform         SocialPlatform
+  username         String              // stored normalized: lowercase, no leading @
+  profileUrl       String?
+  status           SocialAccountStatus @default(PENDING)
+  rejectionReason  String?
+  submissionCount  Int                 @default(1)
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  @@unique([userId, platform, username])
+  @@index([platform, username])
+  @@index([status, createdAt])
+}
+
+model Referral {
+  id               String   @id @default(cuid())
+  referrerId       String
+  referrer         User     @relation("ReferrerReferrals", fields: [referrerId], references: [id])
+  referredUserId   String   @unique // one referrer per user, ever
+  referredUser     User     @relation("ReferredUserReferral", fields: [referredUserId], references: [id])
+  referralCodeUsed String
+  commissions      ReferralCommission[]
+  createdAt        DateTime @default(now())
+  @@index([referrerId, createdAt])
+}
+
+model ReferralCommission {
+  id                  String           @id @default(cuid())
+  referralId          String
+  referral            Referral         @relation(fields: [referralId], references: [id])
+  referrerId          String
+  referrer            User             @relation("CommissionReferrer", fields: [referrerId], references: [id])
+  source              CommissionSource
+  sourceEntityId      String           // task submission id or deposit transaction id
+  baseAmountKobo      Int
+  rateBps             Int              // basis points: 1000 = 10%
+  amountKobo          Int
+  status              CommissionStatus @default(PENDING)
+  walletTransactionId String?
+  note                String?
+  reviewedById        String?
+  paidAt              DateTime?
+  createdAt           DateTime         @default(now())
+  @@unique([source, sourceEntityId])   // a source event can only ever produce one commission
+  @@index([referrerId, status])
+  @@index([status, createdAt])
+}
+
+model Task {
+  id                String          @id @default(cuid())
+  title             String
+  platform          SocialPlatform
+  engagementType    String
+  targetUrl         String
+  instructions      String
+  rewardKobo        Int
+  requiredQuantity  Int             @default(1)
+  proofType         String          @default("SCREENSHOT_OR_USERNAME")
+  status            TaskStatus      @default(AVAILABLE)
+  expiresAt         DateTime?
+  campaignId        String?         @unique // set when this task was created from an approved advertiser campaign
+  campaign          Campaign?       @relation(fields: [campaignId], references: [id])
+  takenCount        Int             @default(0) // spots held by PENDING + APPROVED submissions; kept in step inside the same transactions
+  submissions       TaskSubmission[]
+  starts            TaskStart[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  @@index([platform, status])
+}
+
+model TaskSubmission {
+  id                String           @id @default(cuid())
+  taskId            String
+  task              Task             @relation(fields: [taskId], references: [id])
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  proofText         String?
+  proofUrl          String?
+  proofFileKey      String?
+  proofFileHash     String?          // SHA-256 of the uploaded screenshot, for duplicate detection
+  proofUsername     String?          // normalized username when the proof is a username
+  startedAt         DateTime?        // when the earner pressed Start for this attempt
+  status            SubmissionStatus @default(PENDING)
+  submittedIp       String?          // client IP at submission, used only for shared-IP monitoring
+  reviewReason      String?
+  reviewCode        String?          // structured rejection/approval reason (see REVIEW_CODES in src/lib/fraud-rules.ts)
+  blocksResubmission Boolean         @default(false) // set by an admin on a final rejection: the earner may not try this task again
+  riskScore         Int              @default(0)     // points of OPEN and CONFIRMED flags on this submission (LOW 1, MEDIUM 3, HIGH 6); dismissed flags do not count
+  reviewedById      String?
+  reviewedAt        DateTime?
+  rewardKobo        Int
+  fraudFlags        FraudFlag[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  @@index([userId, status])
+  @@index([status, riskScore])
+  @@index([submittedIp, createdAt])
+  @@index([proofFileHash])
+  @@index([proofUsername])
+  @@index([taskId, status])
+  @@index([taskId, proofUrl])
+  @@index([taskId, proofFileKey])
+  @@index([taskId, proofFileHash])
+  @@index([taskId, proofUsername])
+}
+
+model FraudFlag {
+  id             String          @id @default(cuid())
+  userId         String          // the earner the flag is about
+  user           User            @relation(fields: [userId], references: [id])
+  submissionId   String?
+  submission     TaskSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  type           String          // see FLAG_TYPES in src/lib/fraud-rules.ts
+  severity       FraudSeverity
+  status         FraudFlagStatus @default(OPEN)
+  summary        String
+  evidence       Json?           // facts the rule used (counts, matching submission ids)
+  dedupeKey      String          @unique // one flag per rule per event, so rescans never pile up duplicates
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolutionNote String?
+  createdAt      DateTime        @default(now())
+  @@index([status, severity, createdAt])
+  @@index([userId, status])
+  @@index([submissionId])
+}
+
+model AccountStatusChange {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  action     String        // ACTIVATE, DEACTIVATE, SUSPEND, BAN, REINSTATE
+  fromStatus AccountStatus
+  toStatus   AccountStatus
+  reason     String?
+  actorId    String
+  createdAt  DateTime      @default(now())
+  @@index([userId, createdAt])
+}
+
+/// Admin-editable platform settings. A row overrides the .env default; deleting the row restores the default.
+model PlatformSetting {
+  key         String   @id
+  value       Int
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+model AccountRestriction {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id])
+  action    RestrictionAction
+  reason    String
+  actorId   String
+  flagIds   String[]          // flags the admin cited
+  createdAt DateTime          @default(now())
+  @@index([userId, createdAt])
+}
+
+model TaskStart {
+  id        String          @id @default(cuid())
+  taskId    String
+  task      Task            @relation(fields: [taskId], references: [id])
+  userId    String
+  user      User            @relation(fields: [userId], references: [id])
+  status    TaskStartStatus @default(STARTED)
+  startedAt DateTime        @default(now())
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  @@unique([taskId, userId])
+  @@index([userId, status])
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  key       String   @unique // random file name on disk, e.g. 3fa9...c1.png
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  sha256    String
+  mimeType  String
+  sizeBytes Int
+  storage    String    @default("local") // where the file was saved: "local" (server disk) or "cloudinary"
+  storageRef String?                     // the provider's own handle (the Cloudinary public id); null for local files
+  deletedAt  DateTime?                   // set when the image was deleted after review (the row stays, with its hash, for duplicate detection)
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([sha256])
+  @@index([deletedAt])
+}
+
+model Campaign {
+  id                String         @id @default(cuid())
+  advertiserId      String
+  advertiser        User           @relation(fields: [advertiserId], references: [id])
+  title             String
+  platform          SocialPlatform
+  engagementType    String
+  targetUrl         String
+  instructions      String?
+  quantity          Int
+  completedCount    Int            @default(0)
+  unitPriceKobo     Int            @default(0) // price per engagement, copied from the pricing rule when priced
+  earnerRewardKobo  Int            @default(0) // earner payout per engagement, copied from the pricing rule
+  budgetKobo        Int            // total cost = quantity x unitPriceKobo, always calculated by the server
+  fundedKobo        Int            @default(0) // amount debited from the advertiser wallet and held for this campaign
+  spentKobo         Int            @default(0)
+  refundedKobo      Int            @default(0) // unspent funds returned to the wallet (cancel / stop / rejection)
+  spentRefundedKobo Int            @default(0) // already-spent funds returned through an approved refund request
+  status            CampaignStatus @default(DRAFT)
+  idempotencyKey    String?
+  submittedAt       DateTime?
+  finishedAt        DateTime?      // set when the campaign reaches COMPLETED, STOPPED, CANCELLED or REJECTED; starts the refund-request window
+  reviewReason      String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  events            CampaignEvent[]
+  refundRequests    RefundRequest[]
+  task              Task?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  @@unique([advertiserId, idempotencyKey])
+  @@index([advertiserId, status])
+  @@index([status, createdAt])
+}
+
+model CampaignEvent {
+  id              String            @id @default(cuid())
+  campaignId      String
+  campaign        Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  type            CampaignEventType
+  actorId         String?
+  amountKobo      Int?              // money involved, if any
+  quantityDelta   Int?              // quantity added, if any
+  note            String?
+  idempotencyKey  String?
+  createdAt       DateTime          @default(now())
+  @@unique([campaignId, idempotencyKey])
+  @@index([campaignId, createdAt])
+}
+
+model RefundRequest {
+  id             String              @id @default(cuid())
+  campaignId     String
+  campaign       Campaign            @relation(fields: [campaignId], references: [id])
+  advertiserId   String
+  advertiser     User                @relation(fields: [advertiserId], references: [id])
+  amountKobo     Int
+  reason         String
+  status         RefundRequestStatus @default(PENDING)
+  reviewReason   String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  walletTransactionId String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  @@index([advertiserId, status])
+  @@index([campaignId, status])
+  @@index([status, createdAt])
+}
+
+model PricingRule {
+  id               String         @id @default(cuid())
+  platform         SocialPlatform
+  engagementType   String         // e.g. LIKES, FOLLOWS, SUBSCRIBERS; set by the admin
+  unitPriceKobo    Int            // what the advertiser pays per engagement
+  earnerRewardKobo Int            // what the earner receives per engagement; the difference is platform revenue
+  minQuantity      Int            @default(10)
+  maxQuantity      Int            @default(100000)
+  isActive         Boolean        @default(true)
+  updatedById      String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  @@unique([platform, engagementType])
+}
+
+model WalletTransaction {
+  id               String            @id @default(cuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id])
+  type             TransactionType
+  status           TransactionStatus @default(PENDING)
+  amountKobo       Int
+  reference        String            @unique
+  description      String
+  relatedEntityId  String?
+  metadata         Json?
+  createdAt        DateTime          @default(now())
+  @@index([userId, createdAt])
+  @@index([type, status])
+}
+
+model BankAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankCode          String
+  bankName          String
+  accountNumberEnc  String   // AES-256-GCM ciphertext (see src/lib/crypto.ts), never the raw number
+  accountNumberLast4 String
+  accountName       String
+  isDefault         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  @@index([userId])
+}
+
+model Withdrawal {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id])
+  bankAccountId    String
+  amountKobo       Int
+  feeKobo          Int              @default(0)
+  status           WithdrawalStatus @default(PENDING)
+  reference        String            @unique
+  adminNote        String?
+  idempotencyKey   String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  @@unique([userId, idempotencyKey])
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  category    String
+  /// Optional pointer to the record this notification is about (Stage 32). Null on every older row. The app turns it into a link; no URL is stored.
+  entityType  String?
+  entityId    String?
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  @@index([userId, readAt, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actor       User?    @relation("ActorAudit", fields: [actorId], references: [id])
+  action      String
+  entityType  String
+  entityId    String?
+  ipAddress   String?
+  userAgent   String?
+  details     Json?
+  createdAt   DateTime @default(now())
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model Faq {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String
+  category    String   @default("GENERAL")
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([isPublished, sortOrder])
+}
+
+model Announcement {
+  id          String               @id @default(cuid())
+  title       String
+  body        String
+  audience    AnnouncementAudience @default(ALL)
+  isActive    Boolean              @default(true)
+  startsAt    DateTime             @default(now())
+  expiresAt   DateTime?
+  createdById String?
+  createdAt   DateTime             @default(now())
+  @@index([isActive, startsAt])
+}
+
+model SupportTicket {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id])
+  subject       String
+  category      TicketCategory @default(OTHER)
+  status        TicketStatus   @default(OPEN)
+  messages      TicketMessage[]
+  lastMessageAt DateTime       @default(now())
+  closedAt      DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  @@index([userId, status])
+  @@index([status, lastMessageAt])
+}
+
+model TicketMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id])
+  isStaff   Boolean       @default(false)
+  body      String
+  createdAt DateTime      @default(now())
+  @@index([ticketId, createdAt])
+}
+
+model ContactRequest {
+  id          String               @id @default(cuid())
+  name        String
+  email       String
+  message     String
+  status      ContactRequestStatus @default(NEW)
+  handledById String?
+  handledAt   DateTime?
+  createdAt   DateTime             @default(now())
+  @@index([status, createdAt])
+}
+
+/// One-time links for email verification and password reset. Only a SHA-256 hash of the token is stored; the raw token exists only in the link sent to the user.
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+  @@index([userId, type])
+}
+
+/// Stage 41: advertiser API keys for the public /api/v1 endpoints. Only a SHA-256 hash is stored; the key itself is shown once, at creation.
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String    // first characters of the key, so the owner can recognise it; not secret
+  keyHash    String    @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  @@index([userId, revokedAt])
+}

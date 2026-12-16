@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#064D2B">
+<title>You're offline · Boostora</title>
+<style>
+  :root { color-scheme: light dark; --bg:#ffffff; --fg:#0f1f17; --muted:#4b5b52; --tile:#B3F34B; --ink:#063D25; --btn:#B3F34B; --btnfg:#063D25; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1511; --fg:#eef5f0; --muted:#a6b6ad; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--fg);
+         font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:380px; text-align:center; }
+  .tile { width:56px; height:56px; margin:0 auto 20px; border-radius:16px; background:var(--tile); color:var(--ink); display:grid; place-items:center; font-size:30px; font-weight:800; }
+  h1 { margin:0 0 8px; font-size:22px; }
+  p { margin:0 0 20px; color:var(--muted); line-height:1.5; }
+  button { min-height:44px; padding:0 24px; border:0; border-radius:999px; background:var(--btn); color:var(--btnfg); font:inherit; font-weight:700; cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--fg); outline-offset:2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="tile" aria-hidden="true">B</div>
+  <h1>You're offline</h1>
+  <p>Boostora needs an internet connection to show your wallet, tasks and campaigns. Nothing has been changed. Reconnect and try again.</p>
+  <button type="button" id="retry">Try again</button>
+</main>
+<script src="/offline.js"></script>
+</body>
+</html>

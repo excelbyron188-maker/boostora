@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Boostora palette, HSL triplets (see handover section 4.1 for the hex values). */
+    --brand-deep: 151 86% 16%;     /* #064D2B */
+    --brand-forest: 154 82% 13%;   /* #063D25 */
+    --brand-green: 148 88% 25%;    /* #08783D */
+    --lime: 83 88% 62%;            /* #B3F34B */
+    --lime-soft: 83 85% 82%;       /* #D9F8A8 */
+    --pale: 95 59% 94%;            /* #EFF9E8 */
+    --foreground: 135 8% 10%;      /* #171B18 */
+    --muted-foreground: 135 3% 47%;/* #737B75 */
+    --border: 132 10% 90%;         /* #E4E9E5 */
+    --subtle: 120 14% 97%;         /* #F7F9F7 */
+    --success: 143 70% 32%;        /* #198C45 */
+    --warning: 39 78% 53%;         /* #E5A52A */
+    --error: 3 67% 55%;            /* #D94841 */
+    --warning-foreground: 39 88% 32%; /* #9A6A0A, readable warning text on tinted warning surfaces */
+    --info: 148 88% 25%;       /* informational tone, same hue as brand green */
+    --white: 0 0% 100%;
+    /* Text-safe variants of the brand greens. They swap in dark mode; the fill colours above stay fixed so white-on-green surfaces keep their contrast. */
+    --brand-link: 148 88% 25%;     /* links, accents, focus ring, chart green */
+    --brand-ink: 151 86% 16%;      /* headings and strong text in brand green */
+    color-scheme: light;
+
+    /* shadcn/ui semantic names mapped onto the palette */
+    --background: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 135 8% 10%;
+    --primary: 83 88% 62%;               /* lime = primary actions */
+    --primary-foreground: 154 82% 13%;   /* dark green text on lime */
+    --secondary: 151 86% 16%;
+    --secondary-foreground: 0 0% 100%;
+    --radius: 14px;
+  }
+
+  /* Dark theme (Stage 36). Set by the data-theme attribute that the inline script in the layout puts on <html> before first paint. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: 150 18% 6%;          /* #0D110F */
+    --card: 150 14% 9.5%;              /* #141A17 */
+    --card-foreground: 120 12% 93%;
+    --foreground: 120 12% 93%;         /* #EBEFEB */
+    --muted-foreground: 135 7% 67%;    /* #A6B0A9, 7.7:1 on the card */
+    --border: 150 9% 19%;
+    --subtle: 150 12% 13%;
+    --pale: 150 30% 15%;
+    --lime-soft: 150 28% 22%;
+    --brand-link: 143 62% 52%;         /* #3ED07C */
+    --brand-ink: 100 45% 88%;          /* #E1F2D8 */
+    --success: 143 55% 50%;
+    --warning: 39 80% 58%;
+    --warning-foreground: 39 85% 68%;
+    --error: 3 75% 63%;
+    --info: 143 62% 52%;
+  }
+
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background font-sans text-body text-foreground antialiased; }
+  h1, h2, h3 { @apply tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-link ring-offset-2 ring-offset-background; }
+}
+
+@layer base {
+  /* Respect the user's reduced-motion setting for every animation and transition. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}

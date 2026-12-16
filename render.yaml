@@ -1,0 +1,106 @@
+# Render Blueprint: Node runtimes only. No Docker. Neon PostgreSQL is external.
+services:
+  - type: web
+    name: boostora-api
+    runtime: node
+    rootDir: boostora-api
+    buildCommand: npm ci && npx prisma generate && npm run build
+    preDeployCommand: npx prisma migrate deploy
+    startCommand: npm run start
+    healthCheckPath: /api/health/database
+    autoDeploy: false
+    envVars: &apiEnv
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: BANK_ENCRYPTION_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_REPLY_TO
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: KORAPAY_SECRET_KEY
+        sync: false
+      - key: KORAPAY_MODE
+        value: test
+      - key: KORAPAY_LIVE_ENABLED
+        value: "false"
+      - key: PAYMENT_PROVIDER
+        value: none
+      - key: PAYOUT_PROVIDER
+        value: none
+      - key: ADVERTISER_DEPOSIT_HOLD_DAYS
+        value: "14"
+      - key: EARNER_FIRST_WITHDRAWAL_REVIEW
+        value: "true"
+      - key: BANK_ACCOUNT_COOLDOWN_HOURS
+        value: "48"
+      - key: PASSWORD_CHANGE_WITHDRAWAL_HOLD_HOURS
+        value: "24"
+      - key: ADMIN_DUAL_APPROVAL_THRESHOLD_KOBO
+        value: "5000000"
+      - key: MANUAL_DEPOSIT_MAX_KOBO
+        value: "100000000"
+      - key: REFERRAL_MAX_COMMISSION_PER_DAY_KOBO
+        value: "5000000"
+      - key: ADMIN_2FA_REQUIRED
+        value: "true"
+      - key: ALLOW_ADMIN_WITHOUT_2FA
+        value: "false"
+      - key: PAYOUT_NOT_FOUND_GRACE_HOURS
+        value: "24"
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: RUN_JOBS_IN_API
+        value: "false"
+
+  - type: worker
+    name: boostora-worker
+    runtime: node
+    rootDir: boostora-api
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npm run worker
+    autoDeploy: false
+    envVars: *apiEnv
+
+  - type: web
+    name: boostora-web
+    runtime: node
+    rootDir: boostora-web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_EMAIL_DELIVERY
+        value: "on"
+      - key: NEXT_PUBLIC_LEGAL_REVIEWED
+        value: "no"
