@@ -11,11 +11,3 @@ uploads/
 *.log
 .DS_Store
 backups/
-
-node_modules/
-dist/
-build/
-.next/
-.vercel/
-.env
-

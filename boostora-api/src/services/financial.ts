@@ -7,6 +7,12 @@ import { getSetting } from "./settings";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
+export type FinancialPosition = {
+  ledgerBalanceKobo: number;
+  reservedKobo: number;
+  availableBalanceKobo: number;
+};
+
 export const ACTIVE_WITHDRAWAL_STATUSES = ["PENDING", "APPROVED", "PROCESSING"] as const;
 
 /**
@@ -14,7 +20,7 @@ export const ACTIVE_WITHDRAWAL_STATUSES = ["PENDING", "APPROVED", "PROCESSING"] 
  * Active withdrawals are reserved so the same funds cannot be requested twice.
  * Pass a transaction client when calling inside a transaction.
  */
-export async function getFinancialPosition(userId: string, db?: Db) {
+export async function getFinancialPosition(userId: string, db?: Db): Promise<FinancialPosition> {
   // Outside a caller-owned transaction, read the ledger and reservations from one consistent DB snapshot.
   if (!db) {
     return prisma.$transaction(

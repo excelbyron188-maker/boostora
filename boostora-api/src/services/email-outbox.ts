@@ -1,3 +1,4 @@
+
 import { prisma } from "../lib/prisma";
 import { env } from "../config/env";
 import { getEmailProvider } from "../integrations/registry";
@@ -27,7 +28,7 @@ export async function processEmailOutbox(batchSize = env.EMAIL_WORKER_BATCH) {
       const result = await provider.send({ to: item.recipient, subject: item.subject, text: item.textBody, html: item.htmlBody ?? undefined, idempotencyKey: `boostora-email-${item.id}` });
       if (!result.accepted) throw new Error("Provider did not accept the message.");
       await prisma.emailOutbox.update({ where: { id: item.id }, data: { status: "SENT", acceptedAt: new Date(), providerMessageId: result.providerMessageId, lastError: null, lockedAt: null, textBody: "[sent]", htmlBody: null } });
-      await applyStoredProviderEvents(result.providerMessageId);
+      if (result.providerMessageId) await applyStoredProviderEvents(result.providerMessageId);
       accepted++;
     } catch (error) {
       const message = safeError(error);

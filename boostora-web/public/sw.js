@@ -9,7 +9,6 @@
 const CACHE = "boostora-offline-v1";
 const OFFLINE_URLS = ["/offline.html", "/offline.js", "/icons/icon-192.png"];
 
-
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(OFFLINE_URLS)).then(() => self.skipWaiting()));
 });
