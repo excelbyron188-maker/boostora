@@ -1,5 +1,6 @@
 const isProd = process.env.NODE_ENV === "production";
-const apiOrigin = "";\nconst apiProxyTarget = process.env.BOOSTORA_API_ORIGIN ?? process.env.NEXT_PUBLIC_API_URL;
+const apiOrigin = "";
+const apiProxyTarget = process.env.BOOSTORA_API_ORIGIN ?? process.env.NEXT_PUBLIC_API_URL;
 
 // Content-Security-Policy: the page may load code, styles and fonts only from itself, talk only to itself and the Boostora API,
 // and cannot be put in a frame on another site. 'unsafe-inline' for scripts/styles is needed by Next.js without a per-request nonce;
@@ -33,7 +34,11 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  async rewrites() {\n    if (!apiProxyTarget) return [];\n    return [{ source: "/api/:path*", destination: `${apiProxyTarget.replace(/\\/$/, "")}/api/:path*` }];\n  },\n  async headers() {
+  async rewrites() {
+    if (!apiProxyTarget) return [];
+    return [{ source: "/api/:path*", destination: `${apiProxyTarget.replace(/\\/$/, "")}/api/:path*` }];
+  },
+  async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       // The service worker file must always be re-checked so an updated worker (or a removal) reaches devices promptly.
