@@ -13,6 +13,8 @@ const schema = z.object({
   ADMIN_2FA_REQUIRED: z.enum(["true", "false"]).default("true").transform(v => v === "true"),
   ALLOW_ADMIN_WITHOUT_2FA: z.enum(["true", "false"]).default("false").transform(v => v === "true"),
   FRONTEND_ORIGIN: z.string().url().default("http://localhost:3000"),
+  // Temporary opt-in for Render-hosted testing only. Keep false for a public production launch.
+  ALLOW_RENDER_TESTING: z.enum(["true", "false"]).default("false").transform(v => v === "true"),
   API_URL: z.string().url().default("http://localhost:4000"),
   // 32-byte key as 64 hex characters. Encrypts bank account numbers. Losing it makes saved bank numbers unreadable.
   BANK_ENCRYPTION_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, "BANK_ENCRYPTION_KEY must be 64 hex characters (32 bytes)."),
@@ -92,7 +94,7 @@ if (env.PAYMENT_PROVIDER === "korapay" || env.PAYOUT_PROVIDER === "korapay") {
 const storageProblems = storageConfigProblems(env);
 if (storageProblems.length) { console.error(`\nStorage configuration problem:\n - ${storageProblems.join("\n - ")}\n`); process.exit(1); }
 // Refuse to start a live server with development defaults.
-const problems = productionProblems(env);
+const problems = productionProblems({ ...env, ALLOW_RENDER_TESTING: env.ALLOW_RENDER_TESTING });
 if (problems.length) { console.error(`\nUnsafe production configuration:\n - ${problems.join("\n - ")}\n`); process.exit(1); }
 if (env.NODE_ENV === "production" && !env.ADMIN_2FA_REQUIRED && env.ALLOW_ADMIN_WITHOUT_2FA) {
   console.error("EMERGENCY SECURITY OVERRIDE ACTIVE: administrator two-factor authentication is disabled. Disable this override immediately.");
