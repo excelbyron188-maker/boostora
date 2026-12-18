@@ -14,7 +14,7 @@ export function productionProblems(e: { NODE_ENV: string; FRONTEND_ORIGIN: strin
     if (frontend.origin !== e.FRONTEND_ORIGIN || api.origin !== e.API_URL) out.push("FRONTEND_ORIGIN and API_URL must be origins only (no trailing slash, path, query or fragment).");
     const frontendDomain = getRegistrableDomain(frontend.hostname);
     const apiDomain = getRegistrableDomain(api.hostname);
-    if (e.ALLOW_RENDER_TESTING && isManagedPlatformHost(frontend.hostname) && isManagedPlatformHost(api.hostname)) { /* Explicit Render testing mode; browser traffic is same-origin through the web proxy. */ }
+    if (e.ALLOW_RENDER_TESTING && frontend.hostname.endsWith(".onrender.com") && api.hostname.endsWith(".onrender.com")) { /* Explicit Render testing mode; browser traffic is same-origin through the web proxy. */ }
     else if (isManagedPlatformHost(frontend.hostname) || isManagedPlatformHost(api.hostname)) {
       out.push("Production FRONTEND_ORIGIN and API_URL must use your own custom domain, not .onrender.com, .vercel.app, .netlify.app, .herokuapp.com or .pages.dev. Configure DNS and HTTPS for both subdomains first.");
     } else if (!frontendDomain || !apiDomain || frontendDomain !== apiDomain) {
