@@ -36,7 +36,7 @@ const nextConfig = {
   poweredByHeader: false,
   async rewrites() {
     if (!apiProxyTarget) return [];
-    return [{ source: "/api/:path*", destination: `${apiProxyTarget.replace(/\\/$/, "")}/api/:path*` }];
+    return [{ source: "/api/:path*", destination: `${apiProxyTarget.replace(/\/$/, "")}/api/:path*` }];
   },
   async headers() {
     return [
