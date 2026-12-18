@@ -3,7 +3,7 @@
  *   { success: true, message, data }  or  { success: false, message, code, errors? }.
  * This module turns that into data or a thrown ApiError. It holds no business logic.
  */
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+// Browser requests stay on the frontend origin; Next.js proxies /api/* to the backend. This keeps session cookies first-party on Render.\nconst BASE_URL = "";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code: string, readonly fieldErrors?: Record<string, string[]>) {
@@ -24,7 +24,7 @@ type Query = Record<string, string | number | boolean | null | undefined>;
 export type RequestOptions = { method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown; query?: Query; signal?: AbortSignal; auth?: boolean; headers?: Record<string, string> };
 
 export async function api<T>(path: string, { method = "GET", body, query, signal, auth = true, headers: extra }: RequestOptions = {}): Promise<T> {
-  const url = new URL(`${BASE_URL}${path}`);
+  const url = new URL(`${BASE_URL}${path}`, window.location.origin);
   for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
   const headers: Record<string, string> = { Accept: "application/json", ...extra };
   if (body !== undefined) headers["Content-Type"] = "application/json";
