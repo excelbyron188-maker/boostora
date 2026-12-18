@@ -3,7 +3,8 @@
  *   { success: true, message, data }  or  { success: false, message, code, errors? }.
  * This module turns that into data or a thrown ApiError. It holds no business logic.
  */
-// Browser requests stay on the frontend origin; Next.js proxies /api/* to the backend. This keeps session cookies first-party on Render.\nconst BASE_URL = "";
+// Browser requests stay on the frontend origin; Next.js proxies /api/* to the backend. This keeps session cookies first-party on Render.
+const BASE_URL = "";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code: string, readonly fieldErrors?: Record<string, string[]>) {
