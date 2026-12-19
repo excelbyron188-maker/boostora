@@ -13,6 +13,8 @@ describe("bounded in-memory request limiter", () => {
     expect(limiter.hit("ip-b").allowed).toBe(true);
     now = 1001;
     limiter.sweep();
+    // Both buckets have expired; each key is independently admitted into a fresh window.
+    expect(limiter.hit("ip-b").allowed).toBe(true);
     expect(limiter.hit("ip-a").allowed).toBe(true);
     expect(limiter.size()).toBe(2);
   });
@@ -33,7 +35,6 @@ describe("bounded in-memory request limiter", () => {
     expect(limiter.size()).toBe(0);
   });
 });
-
 
 describe("global middleware avoids per-request database writes", () => {
   it("passes an ordinary request through the in-memory limiter without a SQL write", () => {
