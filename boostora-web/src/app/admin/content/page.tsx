@@ -29,7 +29,7 @@ function FaqDialog({ faq, open, onClose, onDone }: { faq: R | null; open: boolea
   return (<Dialog open={open} onOpenChange={o => !o && !busy && onClose()}><DialogContent variant="drawer" title={faq ? "Edit FAQ" : "New FAQ"}><div className="space-y-3">
     <Field id="fq" label="Question"><Input id="fq" value={f.question} onChange={e => setF({ ...f, question: e.target.value })} maxLength={300} /></Field>
     <Field id="fa" label="Answer"><Textarea id="fa" rows={6} value={f.answer} onChange={e => setF({ ...f, answer: e.target.value })} maxLength={4000} /></Field>
-    <div className="grid grid-cols-2 gap-3"><Field id="fc" label="Category"><Input id="fc" value={f.category} onChange={e => setF({ ...f, category: e.target.value })} maxLength={40} /></Field><Field id="fo" label="Order" hint="Smaller shows first"><Input id="fo" inputMode="numeric" value={f.sortOrder} onChange={e => setF({ ...f, sortOrder: e.target.value })} /></Field></div>
+    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><Field id="fc" label="Category"><Input id="fc" value={f.category} onChange={e => setF({ ...f, category: e.target.value })} maxLength={40} /></Field><Field id="fo" label="Order" hint="Smaller shows first"><Input id="fo" inputMode="numeric" value={f.sortOrder} onChange={e => setF({ ...f, sortOrder: e.target.value })} /></Field></div>
     <label className="flex items-center gap-2 text-body"><input type="checkbox" checked={f.isPublished} onChange={e => setF({ ...f, isPublished: e.target.checked })} />Published (visible to visitors)</label>
     {err && <Alert tone="error">{err}</Alert>}<div className="flex justify-end gap-2"><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></div></div></DialogContent></Dialog>);
 }
@@ -76,7 +76,7 @@ function Announcements() {
     <Dialog open={open} onOpenChange={o => !busy && setOpen(o)}><DialogContent variant="drawer" title="New announcement" description="Signed-in people in the chosen group see it until it expires or you turn it off."><div className="space-y-3">
       <Field id="at" label="Title"><Input id="at" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} maxLength={150} /></Field>
       <Field id="ab" label="Message"><Textarea id="ab" rows={5} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} maxLength={3000} /></Field>
-      <div className="grid grid-cols-2 gap-3"><Field id="aa" label="Who sees it"><Select id="aa" value={f.audience} onChange={e => setF({ ...f, audience: e.target.value })}><option value="ALL">Everyone</option><option value="EARNERS">Earners</option><option value="ADVERTISERS">Advertisers</option></Select></Field>
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><Field id="aa" label="Who sees it"><Select id="aa" value={f.audience} onChange={e => setF({ ...f, audience: e.target.value })}><option value="ALL">Everyone</option><option value="EARNERS">Earners</option><option value="ADVERTISERS">Advertisers</option></Select></Field>
         <Field id="ae" label="Expires (optional)"><Input id="ae" type="date" value={f.expiresAt} onChange={e => setF({ ...f, expiresAt: e.target.value })} /></Field></div>
       {err && <Alert tone="error">{err}</Alert>}<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button><Button onClick={save} loading={busy}>Publish</Button></div></div></DialogContent></Dialog>
   </div>);
