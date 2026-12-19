@@ -21,7 +21,6 @@ export function proofFieldsFor(proofType: ProofType): ProofFields {
 export const normalizeUsername = (input: string) => input.trim().replace(/^@+/, "").toLowerCase();
 const USERNAME_RE = /^[a-z0-9._-]{2,40}$/;
 
-export type ProofInput = { username: string; link: string; hasFile: boolean };
 /** Returns an error message, or null when the proof satisfies the task's proof type. */
 export function checkProofInput(proofType: ProofType, p: ProofInput): string | null {
   const f = proofFieldsFor(proofType);
@@ -36,6 +35,7 @@ export function checkProofInput(proofType: ProofType, p: ProofInput): string | n
   return null;
 }
 
+export type ProofInput = { username: string; link: string; hasFile: boolean };
 /** The screenshot types the API accepts. `maxBytes` should match the API's MAX_UPLOAD_BYTES (default 2 MB). */
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const DEFAULT_MAX_UPLOAD_BYTES = 2_000_000;
@@ -75,6 +75,9 @@ export function checkBankForm(f: { bankCode: string; accountNumber: string; acco
   const e: BankFormErrors = {};
   if (!f.bankCode) e.bank = "Choose your bank.";
   if (!/^\d{10}$/.test(f.accountNumber.trim())) e.accountNumber = "Enter the 10-digit account number.";
+  // During account resolution the name is not known yet, so omission is valid.
+  // When supplied (for example after resolution), reject incomplete names.
+  if (f.accountName !== undefined && f.accountName.trim().length < 2) e.accountName = "Enter the verified account name.";
   return e;
 }
 
