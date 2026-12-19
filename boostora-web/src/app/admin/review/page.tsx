@@ -25,7 +25,7 @@ function Queue() {
   return (
     <div className="space-y-4">
       <PageHeader title="Task review" description="Check each earner’s proof, then approve or reject. Approved rewards are credited once." actions={<Button variant="outline" size="sm" asChild><Link href="/admin/review/flags"><ShieldAlert className="h-4 w-4" />Fraud flags</Link></Button>} />
-      {state.data && <div className="grid grid-cols-2 gap-3 md:max-w-lg"><StatCard label="Waiting" value={String(state.data.stats.pendingTotal)} /><StatCard label="Waiting with flags" value={String(state.data.stats.pendingFlagged)} /></div>}
+      {state.data && <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 md:max-w-lg"><StatCard label="Waiting" value={String(state.data.stats.pendingTotal)} /><StatCard label="Waiting with flags" value={String(state.data.stats.pendingFlagged)} /></div>}
       <Chips value={f.status} onChange={status => set({ status })} options={["PENDING", "APPROVED", "REJECTED", "CANCELLED"].map(s => ({ value: s, label: humanize(s) }))} />
       <div className="flex flex-wrap gap-2">
         <SearchBox className="min-w-[220px] flex-1" value={f.q} onChange={q => set({ q })} placeholder="Earner username, email or task" />
