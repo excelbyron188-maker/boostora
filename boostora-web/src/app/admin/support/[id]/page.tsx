@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Loadable } from "@/components/earner/loadable";
+import { ProofImage } from "@/components/earner/proof-image";
 import { useRun } from "@/components/admin/kit";
 import { getTicket, getTicketAssignees, assignTicket, replyTicket, setTicketStatus, type R } from "@/lib/admin-api";
 import { useApi } from "@/lib/use-api";
@@ -34,7 +35,21 @@ export default function TicketPage() {
           </div>
           <div className="flex flex-wrap gap-2">{["IN_PROGRESS", "RESOLVED", "CLOSED"].filter(s => s !== t.status).map(s => <Button key={s} size="sm" variant="outline" disabled={busy !== null} onClick={() => run("s", () => setTicketStatus(id, s), `Ticket ${humanize(s).toLowerCase()}`, state.reload)}>Mark {humanize(s).toLowerCase()}</Button>)}</div>
         </div>
-        {t.attachments?.length > 0 && <section className="rounded-card border border-border bg-card p-3"><h2 className="mb-2 text-small font-semibold">Customer evidence</h2><ul className="space-y-1">{t.attachments.map((a: {key:string;mimeType:string;sizeBytes:number}) => <li key={a.key}><a className="text-small font-medium text-brand-link underline" target="_blank" rel="noreferrer" href={`${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/,"")}/api/uploads/${a.key}`}>Open evidence ({a.mimeType}, {Math.ceil(a.sizeBytes / 1024)} KB)</a></li>)}</ul></section>}
+        {t.attachments?.length > 0 && (
+          <section className="rounded-card border border-border bg-card p-3">
+            <h2 className="mb-3 text-small font-semibold">Customer evidence</h2>
+            <div className="space-y-3">
+              {t.attachments.map((a: { key: string; mimeType: string; sizeBytes: number }) => (
+                <div key={a.key} className="space-y-1">
+                  <ProofImage fileKey={a.key} alt="Customer support evidence" />
+                  <p className="text-meta text-muted-foreground">
+                    {a.mimeType} · {Math.ceil(a.sizeBytes / 1024)} KB
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <ul className="space-y-2.5">{(t.messages as R[]).map(m => (
           <li key={m.id} className={cn("max-w-[85%] rounded-card border p-3.5", m.isStaff ? "ml-auto border-brand-green/30 bg-brand-pale" : "border-border bg-card")}>
             <p className="text-meta font-semibold text-muted-foreground">{m.isStaff ? "Support" : `@${t.user?.username}`} · {formatDateTime(m.createdAt)}</p><p className="mt-1 whitespace-pre-wrap text-body">{m.body}</p></li>))}</ul>
