@@ -54,13 +54,13 @@ function TaskDialog({ open, task, onClose, onDone }: { open: boolean; task: R | 
           <div className="space-y-3">
             {managed && <Alert tone="info">This task comes from an advertiser campaign. Its quantity, price and target are managed by the campaign.</Alert>}
             <Field id="t-title" label="Title"><Input id="t-title" value={f.title} onChange={set("title")} maxLength={120} disabled={managed} /></Field>
-            {!task && <div className="grid grid-cols-2 gap-3"><Field id="t-plat" label="Platform"><Select id="t-plat" value={f.platform} onChange={set("platform")}>{PLATFORM_KEYS.map(p => <option key={p} value={p}>{platformLabel(p)}</option>)}</Select></Field>
+            {!task && <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><Field id="t-plat" label="Platform"><Select id="t-plat" value={f.platform} onChange={set("platform")}>{PLATFORM_KEYS.map(p => <option key={p} value={p}>{platformLabel(p)}</option>)}</Select></Field>
               <Field id="t-type" label="Engagement" hint="e.g. likes, follows"><Input id="t-type" value={f.engagementType} onChange={set("engagementType")} /></Field></div>}
             <Field id="t-url" label="Target link"><Input id="t-url" value={f.targetUrl} onChange={set("targetUrl")} placeholder="https://…" disabled={managed} /></Field>
             <Field id="t-ins" label="Instructions"><Textarea id="t-ins" rows={4} value={f.instructions} onChange={set("instructions")} maxLength={3000} disabled={managed} /></Field>
-            <div className="grid grid-cols-2 gap-3"><Field id="t-rew" label="Reward (₦)"><Input id="t-rew" inputMode="decimal" value={f.reward} onChange={set("reward")} disabled={managed} /></Field>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><Field id="t-rew" label="Reward (₦)"><Input id="t-rew" inputMode="decimal" value={f.reward} onChange={set("reward")} disabled={managed} /></Field>
               <Field id="t-qty" label="Spots"><Input id="t-qty" inputMode="numeric" value={f.quantity} onChange={set("quantity")} disabled={managed} /></Field></div>
-            <div className="grid grid-cols-2 gap-3"><Field id="t-proof" label="Proof required"><Select id="t-proof" value={f.proofType} onChange={set("proofType")} disabled={managed}>{PROOFS.map(p => <option key={p} value={p}>{humanize(p)}</option>)}</Select></Field>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><Field id="t-proof" label="Proof required"><Select id="t-proof" value={f.proofType} onChange={set("proofType")} disabled={managed}>{PROOFS.map(p => <option key={p} value={p}>{humanize(p)}</option>)}</Select></Field>
               <Field id="t-exp" label="Expires (optional)"><Input id="t-exp" type="date" value={f.expiresAt} onChange={set("expiresAt")} disabled={managed} /></Field></div>
             {err && <Alert tone="error">{err}</Alert>}
             <div className="flex justify-end gap-2"><Button variant="outline" onClick={onClose} disabled={busy}>Close</Button>{!managed && <Button onClick={save} loading={busy}>{task ? "Save changes" : "Create task"}</Button>}</div>
