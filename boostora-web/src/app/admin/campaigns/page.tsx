@@ -25,7 +25,7 @@ function Campaigns() {
   return (
     <div className="space-y-4">
       <PageHeader title="Campaigns" description="Review advertiser campaigns, watch budgets, and step in when something is wrong." actions={<Button variant="outline" size="sm" asChild><Link href="/admin/campaigns/refunds">Refund requests</Link></Button>} />
-      {budget.data && <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {budget.data && <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Held for live campaigns" value={formatNaira(budget.data.heldForLiveCampaignsKobo)} /><StatCard label="Advertiser spend" value={formatNaira(budget.data.advertiserFundsInCampaigns.spentKobo)} />
         <StatCard label="Gross margin" value={formatNaira(budget.data.grossMarginKobo)} hint="Spend minus earner rewards" /><StatCard label="Refund requests" value={String(budget.data.pendingRefundRequests.count)} hint={formatNaira(budget.data.pendingRefundRequests.amountKobo)} /></div>}
       <Chips value={f.status} onChange={status => set({ status })} options={TABS.map(t => ({ ...t, count: t.value === "PENDING_APPROVAL" ? budget.data?.campaignCounts?.PENDING_APPROVAL : undefined }))} />
