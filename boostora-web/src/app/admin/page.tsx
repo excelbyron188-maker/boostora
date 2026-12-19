@@ -37,12 +37,12 @@ export default function AdminOverview() {
   const analytics = useApi<R>(s => getAnalytics(Number(days), s), [days]);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader title="Overview" description="What needs attention across the platform." />
 
       <Section title="Waiting for you">
         <Loadable state={overview} skeleton={<ListSkeleton rows={2} height="h-[68px]" />}>{o => (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
             <Queue href="/admin/review" icon={ClipboardCheck} label="Task submissions to review" count={o.pendingSubmissions} />
             <Queue href="/admin/campaigns?status=PENDING_APPROVAL" icon={Megaphone} label="Campaigns to approve" count={o.pendingCampaigns} />
             <Queue href="/admin/withdrawals" icon={Landmark} label="Withdrawals to approve" count={o.pendingWithdrawals} />
@@ -57,7 +57,7 @@ export default function AdminOverview() {
 
       <Section title="Platform">
         <Loadable state={overview} skeleton={<ListSkeleton rows={1} height="h-[84px]" />}>{o => (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Users" value={o.users.toLocaleString("en-NG")} />
             <StatCard label="Earners" value={o.earners.toLocaleString("en-NG")} />
             <StatCard label="Advertisers" value={o.advertisers.toLocaleString("en-NG")} />
@@ -68,7 +68,7 @@ export default function AdminOverview() {
 
       <Section title="Money (all time)">
         <Loadable state={money} skeleton={<ListSkeleton rows={1} height="h-[84px]" />}>{m => (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Confirmed deposits" value={formatNaira(m.confirmedDepositsKobo)} hint={`${m.confirmedDepositCount} deposits`} />
             <StatCard label="Withdrawals in progress" value={formatNaira(m.activeWithdrawalReserveKobo)} hint={`${m.activeWithdrawalCount} requests (pending, approved, processing)`} />
             <StatCard label="Earner rewards credited" value={formatNaira(m.earnerRewardsKobo)} />
@@ -82,15 +82,15 @@ export default function AdminOverview() {
 
       <Section title="Activity" actions={<Chips value={days} onChange={setDays} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "90", label: "90 days" }]} />}>
         <Loadable state={analytics}>{a => (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="min-w-0 space-y-4">
+            <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
               <StatCard label="New users" value={a.users.newInPeriod.toLocaleString("en-NG")} hint={`Last ${a.periodDays} days`} />
               <StatCard label="Tasks available" value={String(a.tasks.byStatus.AVAILABLE ?? 0)} />
               <StatCard label="Active campaigns" value={String(a.campaigns.byStatus.ACTIVE ?? 0)} />
               <StatCard label="Paused campaigns" value={String(a.campaigns.byStatus.PAUSED ?? 0)} />
             </div>
             <Trends a={a} />
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
               <div>
                 <h3 className="mb-2 text-title font-semibold">Money moved ({a.periodDays} days)</h3>
                 <TableWrap><Table><THead><tr><TH>Type</TH><TH className="text-right">Count</TH><TH className="text-right">Amount</TH></tr></THead>
@@ -137,8 +137,8 @@ function Trends({ a }: { a: R }) {
   const signups = React.useMemo(() => stackByDay(a.users.signupsByDay ?? [], "accountType", SIGNUP_GROUPS, days), [a, days]);
   const subs = React.useMemo(() => stackByDay(a.tasks.submissionsByDay ?? [], "status", SUBMISSION_GROUPS, days), [a, days]);
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-2">
+    <div className="min-w-0 space-y-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <div>
           <h3 className="mb-2 text-title font-semibold">New sign-ups per day</h3>
           <BarChart title={`New sign-ups per day, last ${a.periodDays} days`} bars={signups} series={[{ name: "Earners", tone: "green" }, { name: "Advertisers", tone: "lime" }]} emptyText="Nobody signed up in this period." />
@@ -148,7 +148,7 @@ function Trends({ a }: { a: R }) {
           <BarChart title={`Task submissions per day, last ${a.periodDays} days`} bars={subs} series={[{ name: "Approved", tone: "green" }, { name: "Waiting", tone: "warning" }, { name: "Rejected", tone: "error" }, { name: "Cancelled", tone: "muted" }]} emptyText="No submissions in this period." />
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <div><h3 className="mb-2 text-title font-semibold">Campaigns by status</h3><DistributionBar title="Campaigns by status" unit="" items={distributionItems(a.campaigns.byStatus, CAMPAIGN_ORDER)} emptyText="No campaigns yet." /></div>
         <div><h3 className="mb-2 text-title font-semibold">Tasks by status</h3><DistributionBar title="Tasks by status" items={distributionItems(a.tasks.byStatus, TASK_ORDER)} emptyText="No tasks yet." /></div>
       </div>
