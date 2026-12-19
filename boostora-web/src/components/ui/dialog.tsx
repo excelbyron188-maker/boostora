@@ -27,12 +27,12 @@ export const DialogContent = React.forwardRef<
         variant === "modal" && "left-1/2 top-1/2 w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card p-5 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
         variant === "sheet" && "inset-x-0 bottom-0 mx-auto max-h-[88dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] p-5 pb-safe data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
         variant === "drawer" && "inset-y-0 right-0 w-full max-w-lg overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
-        variant === "drawer-left" && "inset-y-0 left-0 w-full max-w-[300px] overflow-y-auto p-4 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
+        variant === "drawer-left" && "inset-y-0 left-0 flex h-dvh w-full max-w-[300px] flex-col overflow-hidden p-4 pb-safe data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
         className,
       )}
       {...props}
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="mb-4 flex shrink-0 items-start justify-between gap-3">
         <div>
           <DialogPrimitive.Title className="text-section font-semibold">{title}</DialogPrimitive.Title>
           {description ? <DialogPrimitive.Description className="mt-1 text-small text-muted-foreground">{description}</DialogPrimitive.Description> : <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>}
