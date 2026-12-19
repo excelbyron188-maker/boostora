@@ -42,8 +42,8 @@ export default function ReferralPage() {
           <>
             <section className="relative overflow-hidden rounded-[24px] bg-brand-deep p-5 text-white shadow-card" aria-label="Your referral code">
               <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-brand-lime/15" />
-              <p className="relative text-small text-white/70">Your referral code</p>
-              <p className="relative mt-1 text-[30px] font-extrabold tracking-wider">{s.referralCode}</p>
+              <p className="relative text-small font-medium text-white/70">Your referral code</p>
+              <p className="relative mt-3 text-[30px] font-extrabold leading-tight tracking-wider">{s.referralCode}</p>
               <p className="relative mt-3 break-all rounded-2xl bg-white/10 px-3 py-2 text-small text-white/90">{s.referralLink}</p>
               <div className="relative mt-3 flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => share(s.referralCode, s.referralLink)}><Share2 className="h-4 w-4" aria-hidden />Share</Button>
