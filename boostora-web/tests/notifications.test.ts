@@ -37,7 +37,7 @@ describe("groupNotifications", () => {
 describe("notificationDestination", () => {
   it("only links to screens that exist for that role", () => {
     expect(notificationDestination("WITHDRAWAL", "/earner")?.href).toBe("/earner/wallet/withdrawals");
-    expect(notificationDestination("WITHDRAWAL", "/advertiser")).toBeNull();
+    expect(notificationDestination("WITHDRAWAL", "/advertiser")?.href).toBe("/advertiser/wallet/withdrawals");
     expect(notificationDestination("CAMPAIGN", "/advertiser")?.href).toBe("/advertiser/campaigns");
     expect(notificationDestination("CAMPAIGN", "/earner")).toBeNull();
     expect(notificationDestination("TASK", "/advertiser")).toBeNull();
