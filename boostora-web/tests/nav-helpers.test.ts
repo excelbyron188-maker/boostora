@@ -17,8 +17,9 @@ describe("formatBadge / badgeLabel", () => {
 });
 
 describe("bottom navigation", () => {
-  it("keeps five items per role and no role shares another's destinations", () => {
-    expect(EARNER_NAV).toHaveLength(5); expect(ADVERTISER_NAV).toHaveLength(5);
+  it("keeps the configured destinations per role and no role shares another's destinations", () => {
+    expect(EARNER_NAV).toHaveLength(5);
+    expect(ADVERTISER_NAV).toHaveLength(6);
     expect(EARNER_NAV.every(i => i.href.startsWith("/earner"))).toBe(true);
     expect(ADVERTISER_NAV.every(i => i.href.startsWith("/advertiser"))).toBe(true);
   });
