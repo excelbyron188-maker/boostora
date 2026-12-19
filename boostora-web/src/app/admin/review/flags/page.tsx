@@ -44,7 +44,7 @@ export default function Flags() {
   return (
     <div className="space-y-5">
       <PageHeader title="Fraud flags" description="Flags come from fixed rules (duplicate proof, shared IPs, repeated rejections). They are prompts to look closer, not verdicts." />
-      {summary.data && <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {summary.data && <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="High-risk waiting" value={String(summary.data.pendingSubmissions.highRisk)} /><StatCard label="Flagged submissions waiting" value={String(summary.data.pendingSubmissions.flagged)} />
         <StatCard label="Restricted earners" value={String(summary.data.restrictedEarners)} /><StatCard label="Flags confirmed (7 days)" value={String(summary.data.last7Days.flagsConfirmed)} /></div>}
       <div className="flex flex-wrap gap-2"><Chips value={f.status} onChange={status => set({ status })} options={["OPEN", "CONFIRMED", "DISMISSED"].map(s => ({ value: s, label: humanize(s) }))} />
