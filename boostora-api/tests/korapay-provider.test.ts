@@ -13,7 +13,12 @@ describe("Korapay pay-in adapter", () => {
     const signature = createHmac("sha256", secret).update(JSON.stringify(data)).digest("hex");
     expect(provider.verifyWebhookSignature(body, signature)).toBe(true);
     expect(provider.verifyWebhookSignature(body, "0".repeat(64))).toBe(false);
-    expect(provider.verifyWebhookSignature(Buffer.from(body.toString() + " "), signature)).toBe(false);
+
+    // Kora signs only the data object, so formatting outside data is not signed.
+    expect(provider.verifyWebhookSignature(Buffer.from(body.toString() + " "), signature)).toBe(true);
+    // Any change to signed transaction data must still invalidate the signature.
+    const changedData = Buffer.from(JSON.stringify({ event: "charge.success", data: { ...data, amount: 5001 } }));
+    expect(provider.verifyWebhookSignature(changedData, signature)).toBe(false);
   });
 
   it("normalizes a successful NGN charge event into integer kobo", () => {
