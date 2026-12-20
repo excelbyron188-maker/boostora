@@ -33,6 +33,35 @@ Set these values. If an existing administrator has not enrolled yet, keep the AP
 
 The API keeps the session cookie host-only: production uses `__Host-boostora_session`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and no `Domain` attribute. CORS allows only the exact `FRONTEND_ORIGIN`; do not use `*` or a comma-separated origin list.
 
+## Google sign-in and email provider failover
+
+Google OAuth is optional and stays hidden in the web UI until `NEXT_PUBLIC_GOOGLE_SIGNIN=on` is set on the web service. Configure a Google OAuth 2.0 **Web application** client and add this exact authorised redirect URI:
+
+`https://app.YOURDOMAIN.com/api/auth/google/callback`
+
+Set these server-only variables on the API service:
+
+| Variable | Purpose |
+|---|---|
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+
+Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` on the web service only after the Google client and redirect URI are configured. Google verifies the mailbox; it does not approve a Boostora account. New Google registrations are created with a verified email but remain pending Boostora activation. Existing users can link the Google identity matching their verified email. Administrator accounts cannot use this route, so administrator 2FA is not bypassed. The Google registration flow retains account type, terms acceptance and an optional referral code.
+
+For primary/backup transactional email, set the API service to:
+
+| Variable | Value |
+|---|---|
+| `EMAIL_PROVIDER` | `brevo-resend` |
+| `BREVO_API_KEY` | Brevo transactional API key |
+| `RESEND_API_KEY` | Resend API key |
+| `EMAIL_FROM` | Same verified sender identity in both providers, e.g. `Boostora <mail@YOURDOMAIN.com>` |
+| `EMAIL_REPLY_TO` | Optional support reply-to address |
+
+Brevo is attempted first. Resend is used when Brevo explicitly reports quota/rate-limit exhaustion; other provider errors remain in the durable outbox retry path to avoid sending duplicates when acceptance is uncertain. Keep both providers' sender/domain authentication configured. The existing worker must remain running for queued email delivery. The API and worker need the same email environment variables.
+
+Set `NEXT_PUBLIC_EMAIL_DELIVERY=on` on the web service so registration and verification screens display the active email workflow. Never put provider API keys in the web service or source control.
+
 ## 2. Render migration ownership
 
 Only the `boostora-api` web service runs `npx prisma migrate deploy` in its `preDeployCommand`. The `boostora-worker` must not run migrations; it starts only the worker process. The API has `RUN_JOBS_IN_API=false` in production, so recurring email, expiry, proof cleanup, payout reconciliation and security cleanup jobs run only in the worker. The API still loads settings at startup and refreshes admin settings every minute. This prevents two services from racing to apply migrations or duplicate background work.
