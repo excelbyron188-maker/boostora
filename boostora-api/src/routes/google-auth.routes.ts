@@ -77,7 +77,7 @@ googleAuthRouter.get("/callback", rateLimit({ name: "google-oauth-callback", max
           const current = await tx.user.findUnique({ where: { id: referrer.id }, select: { status: true, accountType: true } });
           if (!current || current.status !== AccountStatus.ACTIVE || current.accountType === AccountType.ADMIN) throw new Error("INVALID_REFERRAL_CODE");
         }
-        const created = await tx.user.create({ data: { firstName: (profile.given_name || profile.name?.split(" ")[0] || "Google").slice(0, 60), lastName: (profile.family_name || profile.name?.split(" ").slice(1).join(" ") || "User").slice(0, 60), username, email, googleId: profile.sub, passwordHash, accountType: state.accountType!, status: AccountStatus.ACTIVE, emailVerifiedAt: new Date(), activatedAt: new Date(), referralCode: newReferralCode, referredById: referrer?.id ?? null, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION, signupIp: req.ip ?? null } });
+        const created = await tx.user.create({ data: { firstName: (profile.given_name || profile.name?.split(" ")[0] || "Google").slice(0, 60), lastName: (profile.family_name || profile.name?.split(" ").slice(1).join(" ") || "User").slice(0, 60), username, email, googleId: profile.sub, passwordHash, accountType: state.accountType!, status: AccountStatus.ACTIVE, emailVerifiedAt: new Date(), referralCode: newReferralCode, referredById: referrer?.id ?? null, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION, signupIp: req.ip ?? null } });
         if (referrer) await tx.referral.create({ data: { referrerId: referrer.id, referredUserId: created.id, referralCodeUsed: referralCode!, flagged: !!(referrer.signupIp && req.ip && referrer.signupIp === req.ip) } });
         return created;
       });
