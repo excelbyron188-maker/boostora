@@ -1,5 +1,23 @@
 /** Display labels and date formatting shared by the Earner screens. */
-const PLATFORMS: Record<string, string> = { INSTAGRAM: "Instagram", FACEBOOK: "Facebook", TIKTOK: "TikTok", YOUTUBE: "YouTube", X: "X", MUSIC: "Music", OTHER: "Other" };
+const PLATFORMS: Record<string, string> = {
+  INSTAGRAM: "Instagram",
+  FACEBOOK: "Facebook",
+  TIKTOK: "TikTok",
+  YOUTUBE: "YouTube",
+  X: "X",
+  SNAPCHAT: "Snapchat",
+  TELEGRAM: "Telegram",
+  THREADS: "Threads",
+  WHATSAPP: "WhatsApp",
+  LINKEDIN: "LinkedIn",
+  PINTEREST: "Pinterest",
+  REDDIT: "Reddit",
+  TWITCH: "Twitch",
+  DISCORD: "Discord",
+  WECHAT: "WeChat",
+  MUSIC: "Music",
+  OTHER: "Other",
+};
 export const PLATFORM_KEYS = Object.keys(PLATFORMS);
 export const platformLabel = (p: string) => PLATFORMS[p] ?? p;
 
