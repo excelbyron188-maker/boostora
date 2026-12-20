@@ -51,6 +51,8 @@ const schema = z.object({
   EMAIL_PROVIDER: z.enum(["none", "console", "resend", "brevo", "brevo-resend"]).default("resend"),
   // For brevo-resend, Brevo is attempted first and Resend is used when Brevo reports quota/rate-limit exhaustion.
   BREVO_API_KEY: z.string().default(""),
+  // Keep a small buffer below Brevo Free's 300/day ceiling; remaining mail can use Resend.
+  BREVO_DAILY_LIMIT: z.coerce.number().int().min(1).max(300).default(280),
   RESEND_API_KEY: z.string().default(""),
   GOOGLE_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
