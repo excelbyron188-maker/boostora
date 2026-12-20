@@ -84,7 +84,11 @@ const schema = z.object({
 export const env = schema.parse(process.env);
 if (env.EMAIL_PROVIDER === "brevo" || env.EMAIL_PROVIDER === "brevo-resend") {
   if (!env.BREVO_API_KEY.trim()) throw new Error("BREVO_API_KEY is required when EMAIL_PROVIDER is brevo or brevo-resend.");
+  if (!env.EMAIL_FROM.trim()) throw new Error("EMAIL_FROM is required when EMAIL_PROVIDER is brevo or brevo-resend.");
+  const fromAddress = /<([^<>]+)>/.exec(env.EMAIL_FROM)?.[1] ?? env.EMAIL_FROM;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromAddress)) throw new Error("EMAIL_FROM must be a verified sender email, optionally formatted as Boostora <mail@your-domain.com>.");
 }
+if (env.EMAIL_PROVIDER === "brevo-resend" && !env.RESEND_API_KEY.trim()) throw new Error("RESEND_API_KEY is required when EMAIL_PROVIDER=brevo-resend.");
 if ((env.EMAIL_PROVIDER === "resend" || env.EMAIL_PROVIDER === "brevo-resend") && env.RESEND_API_KEY.trim()) {
   const fromAddress = /<([^<>]+)>/.exec(env.EMAIL_FROM)?.[1] ?? env.EMAIL_FROM;
   if (env.RESEND_WEBHOOK_SECRET && !env.RESEND_WEBHOOK_SECRET.startsWith("whsec_")) throw new Error("RESEND_WEBHOOK_SECRET must be the signing secret from your Resend webhook.");
