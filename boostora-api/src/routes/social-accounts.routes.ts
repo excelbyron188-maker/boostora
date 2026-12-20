@@ -15,7 +15,12 @@ export const socialAccountsRouter = Router();
 const MAX_ACCOUNTS_PER_USER = 10;
 const MAX_SUBMISSIONS_PER_ACCOUNT = 3; // first submission + 2 resubmissions
 
-const platform = z.enum(["INSTAGRAM", "FACEBOOK", "TIKTOK", "YOUTUBE", "X", "MUSIC", "OTHER"]);
+const platform = z.enum([
+  "INSTAGRAM", "FACEBOOK", "TIKTOK", "YOUTUBE", "X",
+  "SNAPCHAT", "TELEGRAM", "THREADS", "WHATSAPP", "LINKEDIN",
+  "PINTEREST", "REDDIT", "TWITCH", "DISCORD", "WECHAT",
+  "MUSIC", "OTHER",
+]);
 const username = z.string().min(1).max(64)
   .transform(normalizeSocialUsername)
   .pipe(z.string().min(2, "Username is too short.").max(60).regex(/^[a-z0-9._-]+$/, "Use letters, numbers, dots, underscores or hyphens only."));
