@@ -189,6 +189,7 @@ model User {
   lastName          String
   username          String        @unique
   email             String        @unique
+  googleId          String?       @unique
   passwordHash      String
   accountType       AccountType
   status            AccountStatus @default(PENDING_VERIFICATION)
