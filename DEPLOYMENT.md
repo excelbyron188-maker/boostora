@@ -33,6 +33,10 @@ Set these values. If an existing administrator has not enrolled yet, keep the AP
 
 The API keeps the session cookie host-only: production uses `__Host-boostora_session`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and no `Domain` attribute. CORS allows only the exact `FRONTEND_ORIGIN`; do not use `*` or a comma-separated origin list.
 
+## Proof screenshot optimisation
+
+New task-proof screenshots are re-encoded in the browser as WebP before upload. The optimiser targets approximately 200 KB, tries quality reduction before further downscaling, and preserves a minimum 1,600 px long edge when it must resize. If the target cannot be reached without excessive degradation, it keeps the best readable result (up to the existing API upload ceiling). Existing stored screenshots are not rewritten; the change applies to new uploads.
+
 ## Google sign-in and email provider failover
 
 Google OAuth is optional and stays hidden in the web UI until `NEXT_PUBLIC_GOOGLE_SIGNIN=on` is set on the web service. Configure a Google OAuth 2.0 **Web application** client and add this exact authorised redirect URI:
