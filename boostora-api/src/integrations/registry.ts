@@ -3,6 +3,7 @@ import { buildIntegrationStatus } from "../lib/integration-status";
 import type { EmailProvider, PaymentProvider, PayoutProvider, StorageProvider } from "./contracts";
 import { consoleEmailProvider } from "./providers/console-email";
 import { createResendEmailProvider } from "./providers/resend-email";
+import { createBrevoEmailProvider } from "./providers/brevo-email";
 import { createLocalStorage } from "./providers/local-storage";
 import { createCloudinaryStorage } from "./providers/cloudinary-storage";
 import { KorapayProvider } from "./providers/korapay";
@@ -12,10 +13,27 @@ import { KorapayProvider } from "./providers/korapay";
  * of credentials, and no live integration is enabled by default.
  */
 let resendEmailProvider: EmailProvider | null = null;
+let brevoEmailProvider: EmailProvider | null = null;
+
+/** Ordered provider chain. Brevo is primary and Resend is the quota fallback in brevo-resend mode. */
+export function getEmailProviders(): EmailProvider[] {
+  if (env.EMAIL_PROVIDER === "console") return [consoleEmailProvider];
+  const providers: EmailProvider[] = [];
+  const resendReady = !!(env.RESEND_API_KEY.trim() && env.EMAIL_FROM.trim());
+  const brevoReady = !!(env.BREVO_API_KEY.trim() && env.EMAIL_FROM.trim());
+  if ((env.EMAIL_PROVIDER === "brevo" || env.EMAIL_PROVIDER === "brevo-resend") && brevoReady) {
+    brevoEmailProvider ??= createBrevoEmailProvider({ apiKey: env.BREVO_API_KEY.trim(), from: env.EMAIL_FROM.trim(), replyTo: env.EMAIL_REPLY_TO.trim() || undefined });
+    providers.push(brevoEmailProvider);
+  }
+  if ((env.EMAIL_PROVIDER === "resend" || env.EMAIL_PROVIDER === "brevo-resend") && resendReady) {
+    resendEmailProvider ??= createResendEmailProvider({ apiKey: env.RESEND_API_KEY.trim(), from: env.EMAIL_FROM.trim(), replyTo: env.EMAIL_REPLY_TO.trim() || undefined });
+    providers.push(resendEmailProvider);
+  }
+  return providers;
+}
+
 export function getEmailProvider(): EmailProvider | null {
-  if (env.EMAIL_PROVIDER === "console") return consoleEmailProvider;
-  if (env.EMAIL_PROVIDER === "resend" && env.RESEND_API_KEY.trim() && env.EMAIL_FROM.trim()) return (resendEmailProvider ??= createResendEmailProvider({ apiKey: env.RESEND_API_KEY.trim(), from: env.EMAIL_FROM.trim(), replyTo: env.EMAIL_REPLY_TO.trim() || undefined }));
-  return null;
+  return getEmailProviders()[0] ?? null;
 }
 
 let korapayProvider: KorapayProvider | null = null;
@@ -74,6 +92,7 @@ export function integrationStatus() {
     cloudinaryConfigured: cloudinaryReady(),
     emailProvider: env.EMAIL_PROVIDER,
     resendConfigured: !!(env.RESEND_API_KEY.trim() && env.EMAIL_FROM.trim()),
+    brevoConfigured: !!(env.BREVO_API_KEY.trim() && env.EMAIL_FROM.trim()),
     resendWebhookConfigured: !!env.RESEND_WEBHOOK_SECRET.trim(),
     turnstileConfigured: !!env.TURNSTILE_SECRET_KEY.trim(),
     admin2faRequired: env.ADMIN_2FA_REQUIRED,
