@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { ApiError } from "@/lib/api";
-import { EMAIL_DELIVERY_ON, checkUsername, register } from "@/lib/auth";
+import { EMAIL_DELIVERY_ON, GOOGLE_SIGNIN_ON, checkUsername, register } from "@/lib/auth";
 import { passwordChecks, validateEmail, validateName, validatePassword, validateUsername } from "@/lib/validation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -147,11 +147,11 @@ function Inner() {
         {errors.terms && <p role="alert" className="mt-1 text-meta text-error">{errors.terms}</p>}
       </div>
       <Turnstile onToken={setCaptcha} />
-      <Button type="button" size="lg" variant="outline" block disabled={!f.terms || !type || loading} onClick={() => {
+      {GOOGLE_SIGNIN_ON && <Button type="button" size="lg" variant="outline" block disabled={!f.terms || !type || loading} onClick={() => {
         const q = new URLSearchParams({ intent: "register", type: type ?? "EARNER", acceptedTerms: "true" });
         if (f.referralCode.trim()) q.set("ref", f.referralCode.trim());
         window.location.assign("/api/auth/google/start?" + q.toString());
-      }}><span className="mr-2 font-bold text-base">G</span>Continue with Google</Button>
+      }}><span className="mr-2 font-bold text-base">G</span>Continue with Google</Button>}
       <Button type="submit" size="lg" block loading={loading} disabled={TURNSTILE_ENABLED && !captchaToken}>Create account</Button>
       <p className="text-center text-body text-muted-foreground">Already have an account? <Link href="/login" className="font-semibold text-brand-link">Sign in</Link></p>
     </form>
