@@ -48,8 +48,14 @@ const schema = z.object({
   FRAUD_REJECTIONS_7D: z.coerce.number().int().min(2).max(1000).default(5),           // this many rejections in 7 days (and more than half of reviewed) is flagged
   FRAUD_SHARED_IP_USERS: z.coerce.number().int().min(2).max(100).default(3),          // this many different earners submitting from one IP in 24 hours is flagged
   // Resend is an explicit opt-in. The API key is server-only.
-  EMAIL_PROVIDER: z.enum(["none", "console", "resend"]).default("resend"),
+  EMAIL_PROVIDER: z.enum(["none", "console", "resend", "brevo", "brevo-resend"]).default("resend"),
+  // For brevo-resend, Brevo is attempted first and Resend is used when Brevo reports quota/rate-limit exhaustion.
+  BREVO_API_KEY: z.string().default(""),
+  // Keep a small buffer below Brevo Free's 300/day ceiling; remaining mail can use Resend.
+  BREVO_DAILY_LIMIT: z.coerce.number().int().min(1).max(300).default(280),
   RESEND_API_KEY: z.string().default(""),
+  GOOGLE_CLIENT_ID: z.string().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().default(""),
   TURNSTILE_SECRET_KEY: z.string().default(""),
   RESEND_WEBHOOK_SECRET: z.string().default(""),
   EMAIL_FROM: z.string().default(""),
@@ -78,12 +84,20 @@ const schema = z.object({
 });
 
 export const env = schema.parse(process.env);
-if (env.EMAIL_PROVIDER === "resend" && env.RESEND_API_KEY.trim()) {
+if (env.EMAIL_PROVIDER === "brevo" || env.EMAIL_PROVIDER === "brevo-resend") {
+  if (!env.BREVO_API_KEY.trim()) throw new Error("BREVO_API_KEY is required when EMAIL_PROVIDER is brevo or brevo-resend.");
+  if (!env.EMAIL_FROM.trim()) throw new Error("EMAIL_FROM is required when EMAIL_PROVIDER is brevo or brevo-resend.");
+  const fromAddress = /<([^<>]+)>/.exec(env.EMAIL_FROM)?.[1] ?? env.EMAIL_FROM;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromAddress)) throw new Error("EMAIL_FROM must be a verified sender email, optionally formatted as Boostora <mail@your-domain.com>.");
+}
+if (env.EMAIL_PROVIDER === "brevo-resend" && !env.RESEND_API_KEY.trim()) throw new Error("RESEND_API_KEY is required when EMAIL_PROVIDER=brevo-resend.");
+if ((env.EMAIL_PROVIDER === "resend" || env.EMAIL_PROVIDER === "brevo-resend") && env.RESEND_API_KEY.trim()) {
   const fromAddress = /<([^<>]+)>/.exec(env.EMAIL_FROM)?.[1] ?? env.EMAIL_FROM;
   if (env.RESEND_WEBHOOK_SECRET && !env.RESEND_WEBHOOK_SECRET.startsWith("whsec_")) throw new Error("RESEND_WEBHOOK_SECRET must be the signing secret from your Resend webhook.");
   if (!env.EMAIL_FROM.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromAddress)) throw new Error("EMAIL_FROM must be a verified sender email, optionally formatted as Boostora <mail@your-domain.com>.");
   if (env.EMAIL_REPLY_TO && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.EMAIL_REPLY_TO)) throw new Error("EMAIL_REPLY_TO must be a valid email address.");
 }
+if (!!env.GOOGLE_CLIENT_ID.trim() !== !!env.GOOGLE_CLIENT_SECRET.trim()) throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be configured to enable Google sign-in.");
 if (env.PAYMENT_PROVIDER === "korapay" || env.PAYOUT_PROVIDER === "korapay") {
   if (!env.KORAPAY_SECRET_KEY.trim()) throw new Error("Korapay requires a server-side KORAPAY_SECRET_KEY.");
   if (env.KORAPAY_MODE === "test" && !env.KORAPAY_SECRET_KEY.startsWith("sk_test_")) throw new Error("KORAPAY_MODE=test requires a Korapay test secret key (sk_test_...).");

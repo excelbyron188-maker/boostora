@@ -189,6 +189,7 @@ model User {
   lastName          String
   username          String        @unique
   email             String        @unique
+  googleId          String?       @unique
   passwordHash      String
   accountType       AccountType
   status            AccountStatus @default(PENDING_VERIFICATION)
@@ -853,6 +854,7 @@ model EmailOutbox {
   nextAttemptAt     DateTime @default(now())
   lockedAt          DateTime?
   providerMessageId String?
+  provider          String?  // provider that accepted this message; used for daily quota accounting
   acceptedAt        DateTime?
   lastError         String?
   deliveredAt       DateTime?

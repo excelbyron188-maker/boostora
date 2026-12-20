@@ -6,8 +6,9 @@ export type IntegrationConfig = {
   korapayKeyConfigured: boolean;
   storageProvider: "local" | "cloudinary";
   cloudinaryConfigured: boolean;
-  emailProvider: "none" | "console" | "resend";
+  emailProvider: "none" | "console" | "resend" | "brevo" | "brevo-resend";
   resendConfigured: boolean;
+  brevoConfigured?: boolean;
   resendWebhookConfigured?: boolean;
   turnstileConfigured: boolean;
   admin2faRequired: boolean;
@@ -19,7 +20,7 @@ export function buildIntegrationStatus(config: IntegrationConfig) {
     ...config,
     paymentsEnabled: config.paymentProvider === "korapay" && config.korapayKeyConfigured && (config.korapayMode !== "live" || config.korapayLiveEnabled),
     payoutsEnabled: config.payoutProvider === "korapay" && config.korapayKeyConfigured && (config.korapayMode !== "live" || config.korapayLiveEnabled),
-    emailEnabled: config.emailProvider === "resend" && config.resendConfigured,
+    emailEnabled: (config.emailProvider === "resend" && config.resendConfigured) || (config.emailProvider === "brevo" && !!config.brevoConfigured) || (config.emailProvider === "brevo-resend" && !!config.brevoConfigured && config.resendConfigured),
     storageEnabled: config.storageProvider === "local" || (config.storageProvider === "cloudinary" && config.cloudinaryConfigured),
   };
 }

@@ -33,6 +33,42 @@ Set these values. If an existing administrator has not enrolled yet, keep the AP
 
 The API keeps the session cookie host-only: production uses `__Host-boostora_session`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and no `Domain` attribute. CORS allows only the exact `FRONTEND_ORIGIN`; do not use `*` or a comma-separated origin list.
 
+## Proof screenshot optimisation
+
+New task-proof screenshots are re-encoded in the browser as WebP before upload. The optimiser targets approximately 200 KB, tries quality reduction before further downscaling, and preserves a minimum 1,600 px long edge when it must resize. If the target cannot be reached without excessive degradation, it keeps the best readable result (up to the existing API upload ceiling). Existing stored screenshots are not rewritten; the change applies to new uploads.
+
+## Google sign-in and email provider failover
+
+Google OAuth is optional and stays hidden in the web UI until `NEXT_PUBLIC_GOOGLE_SIGNIN=on` is set on the web service. Configure a Google OAuth 2.0 **Web application** client and add this exact authorised redirect URI:
+
+`https://app.YOURDOMAIN.com/api/auth/google/callback`
+
+Set these server-only variables on the API service:
+
+| Variable | Purpose |
+|---|---|
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+
+Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` on the web service only after the Google client and redirect URI are configured. Google verifies the mailbox; it does not approve a Boostora account. New Google registrations are created with a verified email but remain pending Boostora activation. Existing users can link the Google identity matching their verified email. Administrator accounts cannot use this route, so administrator 2FA is not bypassed. The Google registration flow retains account type, terms acceptance and an optional referral code.
+
+For primary/backup transactional email, set the API service to:
+
+| Variable | Value |
+|---|---|
+| `EMAIL_PROVIDER` | `brevo-resend` |
+| `BREVO_API_KEY` | Brevo transactional API key |
+| `BREVO_DAILY_LIMIT` | Local daily cap before failover; defaults to `280` (configurable up to `300`) to avoid Brevo Free transactional messages entering its post-limit retry queue |
+| `RESEND_API_KEY` | Resend API key |
+| `EMAIL_FROM` | Same verified sender identity in both providers, e.g. `Boostora <mail@YOURDOMAIN.com>` |
+| `EMAIL_REPLY_TO` | Optional support reply-to address |
+
+Brevo is attempted first. The worker tracks Boostora-accepted Brevo sends and switches to Resend at `BREVO_DAILY_LIMIT`; it also falls back if Brevo explicitly reports quota/rate-limit exhaustion. The default cap of 280 leaves a safety buffer below Brevo Free’s published 300/day limit because Brevo can hold transactional messages in its own retry queue after the daily ceiling. Other provider errors remain in the durable outbox retry path to avoid sending duplicates when acceptance is uncertain. Keep both providers' sender/domain authentication configured. The existing worker must remain running for queued email delivery. The API and worker need the same email environment variables.
+
+For the current **Render Free test deployment**, Render does not provide a free background-worker service. Set `ALLOW_RENDER_TESTING=true` and `RUN_JOBS_IN_API=true` on the API service so the existing durable email outbox and maintenance jobs run inside the API process. Run only one API instance in this mode. Free web services can spin down after 15 minutes of inactivity, so queued messages may wait until the API wakes again. This is a test-only compromise, not the production topology. Before public production launch, set `ALLOW_RENDER_TESTING=false`, set `RUN_JOBS_IN_API=false`, and deploy the dedicated paid background worker.
+
+Set `NEXT_PUBLIC_EMAIL_DELIVERY=on` on the web service so registration and verification screens display the active email workflow. Never put provider API keys in the web service or source control.
+
 ## 2. Render migration ownership
 
 Only the `boostora-api` web service runs `npx prisma migrate deploy` in its `preDeployCommand`. The `boostora-worker` must not run migrations; it starts only the worker process. The API has `RUN_JOBS_IN_API=false` in production, so recurring email, expiry, proof cleanup, payout reconciliation and security cleanup jobs run only in the worker. The API still loads settings at startup and refreshes admin settings every minute. This prevents two services from racing to apply migrations or duplicate background work.

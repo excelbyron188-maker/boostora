@@ -33,3 +33,4 @@ export const resetPassword = (token: string, password: string) => api<null>("/ap
 
 /** Email delivery is off until a provider is connected (see boostora-api/src/services/mailer.ts). */
 export const EMAIL_DELIVERY_ON = process.env.NEXT_PUBLIC_EMAIL_DELIVERY === "on";
+export const GOOGLE_SIGNIN_ON = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === "on";
