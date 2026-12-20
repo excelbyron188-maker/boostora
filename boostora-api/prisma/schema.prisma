@@ -854,6 +854,7 @@ model EmailOutbox {
   nextAttemptAt     DateTime @default(now())
   lockedAt          DateTime?
   providerMessageId String?
+  provider          String?  // provider that accepted this message; used for daily quota accounting
   acceptedAt        DateTime?
   lastError         String?
   deliveredAt       DateTime?
