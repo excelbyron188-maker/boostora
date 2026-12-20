@@ -33,3 +33,22 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "s
 const valid = (iso: string | null | undefined) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso) : null);
 export const formatDate = (iso: string | null | undefined) => { const d = valid(iso); return d ? dateFmt.format(d) : "—"; };
 export const formatDateTime = (iso: string | null | undefined) => { const d = valid(iso); return d ? dateTimeFmt.format(d) : "—"; };
+
+/** "just now", "5 min ago", "3 h ago", "2 d ago", then a date. */
+export function timeAgo(iso: string, now: number = Date.now()): string {
+  const d = valid(iso); if (!d) return "—";
+  const s = Math.floor((now - d.getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return dateFmt.format(d);
+}
+
+/** A short device description from a browser user-agent string. Display only. */
+export function deviceFromUserAgent(ua: string | null | undefined): string {
+  if (!ua) return "Unknown device";
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
+  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad|iOS/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
+  return os ? `${browser} on ${os}` : browser;
+}
