@@ -27,6 +27,7 @@ export function RegisterForm() {
 function Inner() {
   const params = useSearchParams();
   const fromUrl = params.get("type")?.toUpperCase();
+  const googleReason = params.get("google");
   const [type, setType] = React.useState<AccountChoice | null>(fromUrl === "EARNER" || fromUrl === "ADVERTISER" ? fromUrl : null);
   const [step, setStep] = React.useState<"type" | "details" | "done">(type ? "details" : "type");
   const [f, setF] = React.useState<Fields>({ firstName: "", lastName: "", username: "", email: "", password: "", confirm: "", referralCode: params.get("ref") ?? "", terms: false });
@@ -51,6 +52,14 @@ function Inner() {
     }, 500);
     return () => { window.clearTimeout(t); ctrl.abort(); };
   }, [f.username]);
+
+  if (googleReason === "pending") return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-success/10 text-success"><CheckCircle2 className="h-6 w-6" aria-hidden /></span><p className="text-title font-semibold">Google email verified</p></div>
+      <Alert tone="warning" title="Waiting for account activation">Your Google email is verified, so you do not need a separate email link. The Boostora team still needs to activate your new earner or advertiser account before you can use the platform.</Alert>
+      <Button asChild variant="outline" block><Link href="/login">Go to sign in</Link></Button>
+    </div>
+  );
 
   function validate(): Errors {
     return {
@@ -138,6 +147,11 @@ function Inner() {
         {errors.terms && <p role="alert" className="mt-1 text-meta text-error">{errors.terms}</p>}
       </div>
       <Turnstile onToken={setCaptcha} />
+      <Button type="button" size="lg" variant="outline" block disabled={!f.terms || !type || loading} onClick={() => {
+        const q = new URLSearchParams({ intent: "register", type: type ?? "EARNER", acceptedTerms: "true" });
+        if (f.referralCode.trim()) q.set("ref", f.referralCode.trim());
+        window.location.assign("/api/auth/google/start?" + q.toString());
+      }}><span className="mr-2 font-bold text-base">G</span>Continue with Google</Button>
       <Button type="submit" size="lg" block loading={loading} disabled={TURNSTILE_ENABLED && !captchaToken}>Create account</Button>
       <p className="text-center text-body text-muted-foreground">Already have an account? <Link href="/login" className="font-semibold text-brand-link">Sign in</Link></p>
     </form>
