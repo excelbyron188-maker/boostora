@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { login } from "@/lib/auth";
+import { GOOGLE_SIGNIN_ON, login } from "@/lib/auth";
 import { safeNext } from "@/lib/auth-paths";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -97,8 +97,10 @@ function Inner() {
       {blocked === "ACCOUNT_PENDING_VERIFICATION" && (
         <div className="border-t border-border pt-4"><ResendVerification initialEmail={identifier.includes("@") ? identifier.trim() : ""} /></div>
       )}
-      <div className="relative py-1"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div><div className="relative flex justify-center"><span className="bg-card px-3 text-meta text-muted-foreground">OR</span></div></div>
-      <Button asChild size="lg" variant="outline" block><a href="/api/auth/google/start?intent=login"><span className="mr-2 font-bold text-base">G</span>Continue with Google</a></Button>
+      {GOOGLE_SIGNIN_ON && <>
+        <div className="relative py-1"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div><div className="relative flex justify-center"><span className="bg-card px-3 text-meta text-muted-foreground">OR</span></div></div>
+        <Button asChild size="lg" variant="outline" block><a href="/api/auth/google/start?intent=login"><span className="mr-2 font-bold text-base">G</span>Continue with Google</a></Button>
+      </>}
       <p className="text-center text-body text-muted-foreground">New to Boostora? <Link href="/register" className="font-semibold text-brand-link">Create an account</Link></p>
     </div>
   );
