@@ -126,7 +126,7 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
   await clearPersistentFailures(ipKey);
   if (user.status !== "ACTIVE" && user.status !== "RESTRICTED") {
     const states: Record<string, [string, string]> = {
-      PENDING_VERIFICATION: ["Your account is waiting for verification.", "ACCOUNT_PENDING_VERIFICATION"],
+      PENDING_VERIFICATION: user.emailVerifiedAt ? ["Your email is verified. Your account is waiting for Boostora activation.", "ACCOUNT_PENDING_ACTIVATION"] : ["Your account is waiting for email verification.", "ACCOUNT_PENDING_VERIFICATION"],
       SUSPENDED: ["Your account is suspended. Please contact support.", "ACCOUNT_SUSPENDED"],
       BANNED: ["Your account has been closed.", "ACCOUNT_BANNED"],
       DEACTIVATED: ["Your account is deactivated. Please contact support.", "ACCOUNT_DEACTIVATED"],
