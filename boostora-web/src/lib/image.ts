@@ -4,8 +4,8 @@
  * The API remains the final authority on its upload-size ceiling.
  */
 const TARGET_BYTES = 200_000;
-const MIN_LONG_EDGE = 1280;
-const MAX_LONG_EDGE = 1920;
+const MIN_LONG_EDGE = 1600;
+const MAX_LONG_EDGE = 2560;
 
 export async function fitImage(file: File, maxBytes: number): Promise<Blob> {
   try {
