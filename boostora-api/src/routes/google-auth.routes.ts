@@ -77,12 +77,14 @@ googleAuthRouter.get("/callback", rateLimit({ name: "google-oauth-callback", max
           const current = await tx.user.findUnique({ where: { id: referrer.id }, select: { status: true, accountType: true } });
           if (!current || current.status !== AccountStatus.ACTIVE || current.accountType === AccountType.ADMIN) throw new Error("INVALID_REFERRAL_CODE");
         }
-        const created = await tx.user.create({ data: { firstName: (profile.given_name || profile.name?.split(" ")[0] || "Google").slice(0, 60), lastName: (profile.family_name || profile.name?.split(" ").slice(1).join(" ") || "User").slice(0, 60), username, email, googleId: profile.sub, passwordHash, accountType: state.accountType!, status: AccountStatus.PENDING_VERIFICATION, emailVerifiedAt: new Date(), referralCode: newReferralCode, referredById: referrer?.id ?? null, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION, signupIp: req.ip ?? null } });
+        const created = await tx.user.create({ data: { firstName: (profile.given_name || profile.name?.split(" ")[0] || "Google").slice(0, 60), lastName: (profile.family_name || profile.name?.split(" ").slice(1).join(" ") || "User").slice(0, 60), username, email, googleId: profile.sub, passwordHash, accountType: state.accountType!, status: AccountStatus.ACTIVE, emailVerifiedAt: new Date(), activatedAt: new Date(), referralCode: newReferralCode, referredById: referrer?.id ?? null, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION, signupIp: req.ip ?? null } });
         if (referrer) await tx.referral.create({ data: { referrerId: referrer.id, referredUserId: created.id, referralCodeUsed: referralCode!, flagged: !!(referrer.signupIp && req.ip && referrer.signupIp === req.ip) } });
         return created;
       });
-      await audit({ actorId: user.id, action: "AUTH_GOOGLE_REGISTER", entityType: "User", entityId: user.id, ipAddress: req.ip, userAgent: req.get("user-agent"), details: { emailVerifiedBy: "google", termsVersion: TERMS_VERSION } });
-      return res.redirect(env.FRONTEND_ORIGIN.replace(/\/$/, "") + "/register?google=pending");
+      const session = await createSession({ userId: user.id, remember: false, ip: req.ip, userAgent: req.get("user-agent") });
+      setSessionCookie(res, session.token, false);
+      await audit({ actorId: user.id, action: "AUTH_GOOGLE_REGISTER", entityType: "User", entityId: user.id, ipAddress: req.ip, userAgent: req.get("user-agent"), details: { emailVerifiedBy: "google", accountActivatedImmediately: true, termsVersion: TERMS_VERSION } });
+      return res.redirect(env.FRONTEND_ORIGIN.replace(/\/$/, "") + "/login?google=success");
     }
     // Google identity can verify a mailbox, but cannot bypass admin 2FA or overwrite another linked Google identity.
     if (user.accountType === AccountType.ADMIN) return redirectFailure(res, "admin-2fa");
