@@ -42,6 +42,7 @@ function Inner() {
   const [captchaToken, setCaptchaToken] = React.useState("");
   const setCaptcha = React.useCallback((token: string) => setCaptchaToken(token), []);
   const reason = params.get("reason");
+  const googleReason = params.get("google");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -70,6 +71,10 @@ function Inner() {
   return (
     <div className="space-y-4">
       {reason && REASONS[reason] && <Alert tone={reason === "inactive" ? "warning" : "info"}>{REASONS[reason]}</Alert>}
+      {googleReason === "pending-activation" && <Alert tone="warning" title="Account awaiting activation">Google verified your email, but your Boostora account still needs platform activation. Please wait for the Boostora team.</Alert>}
+      {googleReason === "admin-2fa" && <Alert tone="warning">Administrator accounts must use the normal sign-in process and complete administrator two-factor authentication.</Alert>}
+      {googleReason === "not-found" && <Alert tone="info">No Boostora account is linked to that Google email yet. Create an account first, then choose Google sign-in.</Alert>}
+      {googleReason && !["pending-activation", "admin-2fa", "not-found", "success"].includes(googleReason) && <Alert tone="error">Google sign-in could not be completed. Please try again or use your email and password.</Alert>}
       {formError && <Alert tone="error">{formError}</Alert>}
       {blocked && <AccountStateNotice state={blocked} />}
       <form onSubmit={submit} noValidate className="space-y-4">
@@ -92,6 +97,8 @@ function Inner() {
       {blocked === "ACCOUNT_PENDING_VERIFICATION" && (
         <div className="border-t border-border pt-4"><ResendVerification initialEmail={identifier.includes("@") ? identifier.trim() : ""} /></div>
       )}
+      <div className="relative py-1"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div><div className="relative flex justify-center"><span className="bg-card px-3 text-meta text-muted-foreground">OR</span></div></div>
+      <Button asChild size="lg" variant="outline" block><a href="/api/auth/google/start?intent=login"><span className="mr-2 font-bold text-base">G</span>Continue with Google</a></Button>
       <p className="text-center text-body text-muted-foreground">New to Boostora? <Link href="/register" className="font-semibold text-brand-link">Create an account</Link></p>
     </div>
   );
