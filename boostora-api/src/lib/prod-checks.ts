@@ -5,7 +5,14 @@ export function productionProblems(e: { NODE_ENV: string; FRONTEND_ORIGIN: strin
   if (e.NODE_ENV !== "production") return [];
   const out: string[] = [];
   if (e.ADMIN_2FA_REQUIRED === false && !e.ALLOW_ADMIN_WITHOUT_2FA) out.push("ADMIN_2FA_REQUIRED must be true in production. Set ALLOW_ADMIN_WITHOUT_2FA=true only as an explicitly approved emergency override.");
-  if (e.RUN_JOBS_IN_API === true && !e.ALLOW_RENDER_TESTING) out.push("RUN_JOBS_IN_API must be false for production. The API job runner is allowed only with ALLOW_RENDER_TESTING=true on a temporary Render test deployment.");
+  const renderTestMode = (() => {
+    try {
+      return e.ALLOW_RENDER_TESTING === true
+        && new URL(e.FRONTEND_ORIGIN).hostname.endsWith(".onrender.com")
+        && new URL(e.API_URL).hostname.endsWith(".onrender.com");
+    } catch { return false; }
+  })();
+  if (e.RUN_JOBS_IN_API === true && !renderTestMode) out.push("RUN_JOBS_IN_API must be false for production. The API job runner is allowed only on an explicitly enabled Render-hosted test deployment.");
   if (!/^https:\/\//i.test(e.FRONTEND_ORIGIN)) out.push("FRONTEND_ORIGIN must be an https:// address in production.");
   if (!/^https:\/\//i.test(e.API_URL)) out.push("API_URL must be an https:// address in production.");
   try {
