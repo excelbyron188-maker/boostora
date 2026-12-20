@@ -20,6 +20,10 @@ services:
         sync: false
       - key: API_URL
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: EMAIL_PROVIDER
         value: resend
       - key: RESEND_API_KEY
@@ -100,6 +104,8 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SITE_URL
         sync: false
+      - key: NEXT_PUBLIC_GOOGLE_SIGNIN
+        value: "on"
       - key: NEXT_PUBLIC_EMAIL_DELIVERY
         value: "on"
       - key: NEXT_PUBLIC_LEGAL_REVIEWED
