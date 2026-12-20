@@ -5,7 +5,7 @@ export function productionProblems(e: { NODE_ENV: string; FRONTEND_ORIGIN: strin
   if (e.NODE_ENV !== "production") return [];
   const out: string[] = [];
   if (e.ADMIN_2FA_REQUIRED === false && !e.ALLOW_ADMIN_WITHOUT_2FA) out.push("ADMIN_2FA_REQUIRED must be true in production. Set ALLOW_ADMIN_WITHOUT_2FA=true only as an explicitly approved emergency override.");
-  if (e.RUN_JOBS_IN_API === true) out.push("RUN_JOBS_IN_API must be false in production. Run recurring jobs only in the dedicated background worker.");
+  if (e.RUN_JOBS_IN_API === true && !e.ALLOW_RENDER_TESTING) out.push("RUN_JOBS_IN_API must be false for production. The API job runner is allowed only with ALLOW_RENDER_TESTING=true on a temporary Render test deployment.");
   if (!/^https:\/\//i.test(e.FRONTEND_ORIGIN)) out.push("FRONTEND_ORIGIN must be an https:// address in production.");
   if (!/^https:\/\//i.test(e.API_URL)) out.push("API_URL must be an https:// address in production.");
   try {
@@ -33,10 +33,11 @@ export function productionProblems(e: { NODE_ENV: string; FRONTEND_ORIGIN: strin
 }
 
 /** Not fatal, but the owner should know: settings that start fine yet leave a feature not working on a live server. */
-export function productionWarnings(e: { NODE_ENV: string; EMAIL_PROVIDER: string; ADMIN_2FA_REQUIRED?: boolean; PAYMENT_PROVIDER?: string; KORAPAY_MODE?: string; KORAPAY_LIVE_ENABLED?: boolean; ALLOW_ADMIN_WITHOUT_2FA?: boolean }): string[] {
+export function productionWarnings(e: { NODE_ENV: string; EMAIL_PROVIDER: string; ADMIN_2FA_REQUIRED?: boolean; PAYMENT_PROVIDER?: string; KORAPAY_MODE?: string; KORAPAY_LIVE_ENABLED?: boolean; ALLOW_ADMIN_WITHOUT_2FA?: boolean; RUN_JOBS_IN_API?: boolean; ALLOW_RENDER_TESTING?: boolean }): string[] {
   if (e.NODE_ENV !== "production") return [];
   const out: string[] = [];
   if (!e.ADMIN_2FA_REQUIRED && e.ALLOW_ADMIN_WITHOUT_2FA) out.push("EMERGENCY OVERRIDE: administrator two-factor authentication is disabled. Disable ALLOW_ADMIN_WITHOUT_2FA immediately after recovery.");
+  if (e.RUN_JOBS_IN_API && e.ALLOW_RENDER_TESTING) out.push("TEST-ONLY MODE: recurring jobs are running inside the API because Render Free does not provide background workers. Set RUN_JOBS_IN_API=false and deploy a dedicated worker before production.");
   if (e.PAYMENT_PROVIDER === "none") out.push("Korapay pay-ins are disabled; advertiser online deposits are unavailable.");
   if (e.PAYMENT_PROVIDER === "korapay" && e.KORAPAY_MODE === "live" && !e.KORAPAY_LIVE_ENABLED) out.push("Korapay live mode is configured but live money movement is explicitly disabled.");
   if (e.EMAIL_PROVIDER === "none") out.push("Email delivery is disabled; verification, password resets and notification emails will remain queued.");
