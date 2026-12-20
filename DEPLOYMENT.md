@@ -61,6 +61,8 @@ For primary/backup transactional email, set the API service to:
 
 Brevo is attempted first. The worker tracks Boostora-accepted Brevo sends and switches to Resend at `BREVO_DAILY_LIMIT`; it also falls back if Brevo explicitly reports quota/rate-limit exhaustion. The default cap of 280 leaves a safety buffer below Brevo Free’s published 300/day limit because Brevo can hold transactional messages in its own retry queue after the daily ceiling. Other provider errors remain in the durable outbox retry path to avoid sending duplicates when acceptance is uncertain. Keep both providers' sender/domain authentication configured. The existing worker must remain running for queued email delivery. The API and worker need the same email environment variables.
 
+For the current **Render Free test deployment**, Render does not provide a free background-worker service. Set `ALLOW_RENDER_TESTING=true` and `RUN_JOBS_IN_API=true` on the API service so the existing durable email outbox and maintenance jobs run inside the API process. Run only one API instance in this mode. Free web services can spin down after 15 minutes of inactivity, so queued messages may wait until the API wakes again. This is a test-only compromise, not the production topology. Before public production launch, set `ALLOW_RENDER_TESTING=false`, set `RUN_JOBS_IN_API=false`, and deploy the dedicated paid background worker.
+
 Set `NEXT_PUBLIC_EMAIL_DELIVERY=on` on the web service so registration and verification screens display the active email workflow. Never put provider API keys in the web service or source control.
 
 ## 2. Render migration ownership
