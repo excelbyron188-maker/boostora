@@ -54,11 +54,12 @@ For primary/backup transactional email, set the API service to:
 |---|---|
 | `EMAIL_PROVIDER` | `brevo-resend` |
 | `BREVO_API_KEY` | Brevo transactional API key |
+| `BREVO_DAILY_LIMIT` | Local daily cap before failover; defaults to `280` (configurable up to `300`) to avoid Brevo Free transactional messages entering its post-limit retry queue |
 | `RESEND_API_KEY` | Resend API key |
 | `EMAIL_FROM` | Same verified sender identity in both providers, e.g. `Boostora <mail@YOURDOMAIN.com>` |
 | `EMAIL_REPLY_TO` | Optional support reply-to address |
 
-Brevo is attempted first. Resend is used when Brevo explicitly reports quota/rate-limit exhaustion; other provider errors remain in the durable outbox retry path to avoid sending duplicates when acceptance is uncertain. Keep both providers' sender/domain authentication configured. The existing worker must remain running for queued email delivery. The API and worker need the same email environment variables.
+Brevo is attempted first. The worker tracks Boostora-accepted Brevo sends and switches to Resend at `BREVO_DAILY_LIMIT`; it also falls back if Brevo explicitly reports quota/rate-limit exhaustion. The default cap of 280 leaves a safety buffer below Brevo Free’s published 300/day limit because Brevo can hold transactional messages in its own retry queue after the daily ceiling. Other provider errors remain in the durable outbox retry path to avoid sending duplicates when acceptance is uncertain. Keep both providers' sender/domain authentication configured. The existing worker must remain running for queued email delivery. The API and worker need the same email environment variables.
 
 Set `NEXT_PUBLIC_EMAIL_DELIVERY=on` on the web service so registration and verification screens display the active email workflow. Never put provider API keys in the web service or source control.
 
