@@ -201,6 +201,7 @@ model User {
   email             String        @unique
   googleId          String?       @unique
   passwordHash      String
+  passwordSetupRequired Boolean @default(false)
   accountType       AccountType
   status            AccountStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt   DateTime?

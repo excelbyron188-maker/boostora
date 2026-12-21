@@ -104,7 +104,7 @@ export const closeTicket = (id: string) => api<null>(`/api/support/tickets/${id}
 // ---- security
 export type LoginRecord = { id: string; createdAt: string; ipAddress: string | null; userAgent: string | null };
 export const getLoginHistory = (signal?: AbortSignal) => api<{ items: LoginRecord[] }>("/api/auth/login-history", { signal });
-export const changePassword = (currentPassword: string, newPassword: string) => api<null>("/api/auth/change-password", { method: "POST", body: { currentPassword, newPassword } });
+export const changePassword = (currentPassword: string | undefined, newPassword: string) => api<null>("/api/auth/change-password", { method: "POST", body: { ...(currentPassword ? { currentPassword } : {}), newPassword } });
 
 // Advertiser deposit intents, including pending and failed Korapay checkout attempts.
 export type AdvertiserDepositIntent = { id: string; reference: string; expectedAmountKobo: number; currency: string; status: string; failureReason: string | null; createdAt: string; completedAt: string | null };
