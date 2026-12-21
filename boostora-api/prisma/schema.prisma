@@ -201,6 +201,8 @@ model User {
   email             String        @unique
   googleId          String?       @unique
   passwordHash      String
+  /// True only for OAuth-created accounts that have not chosen a Boostora password yet.
+  passwordSetupRequired Boolean @default(false)
   accountType       AccountType
   status            AccountStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt   DateTime?

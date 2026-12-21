@@ -169,28 +169,33 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
 });
 
 authRouter.get("/me", authenticate, async (req, res) => {
-  const user = await prisma.user.findUnique({ where: { id: req.authUser!.id }, select: { id: true, firstName: true, lastName: true, username: true, email: true, accountType: true, status: true, emailVerifiedAt: true, referralCode: true, createdAt: true } });
+  const user = await prisma.user.findUnique({ where: { id: req.authUser!.id }, select: { id: true, firstName: true, lastName: true, username: true, email: true, accountType: true, status: true, emailVerifiedAt: true, passwordSetupRequired: true, referralCode: true, createdAt: true } });
   return success(res, user);
 });
 
 // ---- signed-in security: change password, recent sign-ins
 authRouter.post("/change-password", authenticate, passwordChangeLimiter, async (req, res) => {
-  const { currentPassword, newPassword } = z.object({ currentPassword: z.string().min(1).max(200), newPassword: passwordField }).parse(req.body);
-  const user = await prisma.user.findUnique({ where: { id: req.authUser!.id }, select: { id: true, passwordHash: true, accountType: true, status: true } });
-  if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) return failure(res, "Your current password is not correct.", 400, "WRONG_CURRENT_PASSWORD");
-  if (await bcrypt.compare(newPassword, user.passwordHash)) return failure(res, "Choose a password that is different from your current one.", 400, "PASSWORD_UNCHANGED");
-  const passwordHash = await bcrypt.hash(newPassword, 12);
-  // Setting passwordChangedAt invalidates older sessions. The current browser receives a new opaque session below.
+  const input = z.object({ currentPassword: z.string().min(1).max(200).optional(), newPassword: passwordField }).parse(req.body);
+  const user = await prisma.user.findUnique({ where: { id: req.authUser!.id }, select: { id: true, passwordHash: true, passwordSetupRequired: true, accountType: true } });
+  if (!user) return failure(res, "Account not found.", 404, "NOT_FOUND");
+  // Only newly registered OAuth users may omit the current password. Once set, the normal
+  // current-password check applies permanently; admins never use this first-time setup path.
+  const firstPasswordSetup = user.passwordSetupRequired && user.accountType !== AccountType.ADMIN;
+  if (!firstPasswordSetup) {
+    if (!input.currentPassword || !(await bcrypt.compare(input.currentPassword, user.passwordHash))) return failure(res, "Your current password is not correct.", 400, "WRONG_CURRENT_PASSWORD");
+    if (await bcrypt.compare(input.newPassword, user.passwordHash)) return failure(res, "Choose a password that is different from your current one.", 400, "PASSWORD_UNCHANGED");
+  }
+  const passwordHash = await bcrypt.hash(input.newPassword, 12);
   await prisma.$transaction(async tx => {
-    await tx.user.update({ where: { id: user.id }, data: { passwordHash, passwordChangedAt: new Date() } });
-    await notify(tx, { userId: user.id, category: "SECURITY", title: "Password changed", message: "Your password was changed from your account settings. If this was not you, contact support immediately." });
+    await tx.user.update({ where: { id: user.id }, data: { passwordHash, passwordSetupRequired: false, passwordChangedAt: new Date() } });
+    await notify(tx, { userId: user.id, category: "SECURITY", title: firstPasswordSetup ? "Password set" : "Password changed", message: firstPasswordSetup ? "A Boostora password was added to your Google account. If this was not you, contact support immediately." : "Your password was changed from your account settings. If this was not you, contact support immediately." });
   });
-  await audit({ actorId: user.id, action: "AUTH_PASSWORD_CHANGED", entityType: "User", entityId: user.id, ipAddress: req.ip, userAgent: req.get("user-agent") });
+  await audit({ actorId: user.id, action: firstPasswordSetup ? "AUTH_PASSWORD_SET" : "AUTH_PASSWORD_CHANGED", entityType: "User", entityId: user.id, ipAddress: req.ip, userAgent: req.get("user-agent") });
   await revokeAllSessions(user.id);
   const { token } = await createSession({ userId: user.id, remember: false, ip: req.ip, userAgent: req.get("user-agent") });
   setSessionCookie(res, token, false);
-  return success(res, null, "Password changed. Your other devices have been signed out.");
-});
+  return success(res, null, firstPasswordSetup ? "Password set. Your other devices have been signed out." : "Password changed. Your other devices have been signed out.");
+});;
 
 // Active browser sessions. Only the owning account can inspect or revoke them.
 authRouter.get("/sessions", authenticate, async (req, res) => {
