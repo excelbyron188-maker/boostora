@@ -35,17 +35,18 @@ export default function SecurityPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const errs: typeof errors = {};
-    if (!current) errs.current = "Enter your current password.";
+    const needsSetup = !!user?.passwordSetupRequired;
+    if (!needsSetup && !current) errs.current = "Enter your current password.";
     const pw = validatePassword(next); if (pw) errs.next = pw;
-    else if (next === current) errs.next = "Choose a password that is different from your current one.";
+    else if (!needsSetup && next === current) errs.next = "Choose a password that is different from your current one.";
     if (confirm !== next) errs.confirm = "The passwords do not match.";
     setErrors(errs); setFormError(null);
     if (Object.keys(errs).length) return;
     setBusy(true);
     try {
-      await changePassword(current, next); // server rotates this device's HttpOnly session; other sessions are revoked
+      await changePassword(user?.passwordSetupRequired ? undefined : current, next); // server rotates this device's HttpOnly session; other sessions are revoked
       setCurrent(""); setNext(""); setConfirm("");
-      toast({ kind: "success", title: "Password changed", message: "Your other devices were signed out." });
+      toast({ kind: "success", title: user?.passwordSetupRequired ? "Password set" : "Password changed", message: "Your other devices were signed out." });
       history.reload();
     } catch (err) {
       if (err instanceof ApiError && err.code === "WRONG_CURRENT_PASSWORD") setErrors({ current: err.message });
@@ -64,16 +65,17 @@ export default function SecurityPage() {
       )}
 
       <form onSubmit={submit} noValidate className="space-y-4 rounded-card border border-border p-4">
-        <h2 className="text-title font-semibold">Change password</h2>
-        <Field id="pw-current" label="Current password" error={errors.current}><PasswordInput id="pw-current" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} aria-invalid={!!errors.current} /></Field>
+        <h2 className="text-title font-semibold">{user?.passwordSetupRequired ? "Set a password" : "Change password"}</h2>
+        {user?.passwordSetupRequired && <p className="text-small text-muted-foreground">You signed up with Google. Create a Boostora password so you can also sign in with your email and password.</p>}
+        {!user?.passwordSetupRequired && <Field id="pw-current" label="Current password" error={errors.current}><PasswordInput id="pw-current" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} aria-invalid={!!errors.current} /></Field>}
         <div>
           <Field id="pw-new" label="New password" error={errors.next}><PasswordInput id="pw-new" autoComplete="new-password" value={next} onChange={e => setNext(e.target.value)} aria-invalid={!!errors.next} /></Field>
           <PasswordChecklist password={next} />
         </div>
         <Field id="pw-confirm" label="Confirm new password" error={errors.confirm}><PasswordInput id="pw-confirm" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!errors.confirm} /></Field>
         {formError && <Alert tone="error">{formError}</Alert>}
-        <Button type="submit" block size="lg" loading={busy}>Change password</Button>
-        <p className="text-meta text-muted-foreground">Changing your password signs out every other device.</p>
+        <Button type="submit" block size="lg" loading={busy}>{user?.passwordSetupRequired ? "Set password" : "Change password"}</Button>
+        <p className="text-meta text-muted-foreground">Setting or changing your password signs out every other device.</p>
       </form>
 
       <section className="space-y-2.5">
