@@ -16,10 +16,12 @@ Boostora is a Nigerian two-sided platform where advertisers fund campaigns and e
 3. Read [`SECURITY.md`](SECURITY.md) before enabling live money movement.
 4. Review [`CHANGELOG_AUDIT_FIXES.md`](CHANGELOG_AUDIT_FIXES.md) for the audit-fix file map.
 
-## Important deployment blocker
+## Deployment readiness notes
 
-The committed migration chain currently has incremental migrations but the initial `boostora-api/prisma/migrations/0_init/migration.sql` baseline is not present in this source package. A fresh database cannot be deployed until that migration is generated from `boostora-api/prisma/baseline-schema.prisma`, reviewed and committed. Follow the exact procedure in [`DEPLOYMENT.md`](DEPLOYMENT.md); do not point a fresh install at a live database before the blank-database and schema-drift checks are clean.
+- The initial Prisma baseline is present at `boostora-api/prisma/migrations/0_init/migration.sql`, alongside the incremental migration chain. Do not regenerate or replace it casually; verify it against `baseline-schema.prisma` and a disposable blank database before any fresh-database deployment.
+- Google registrations using a verified Google email are created as active accounts and can sign in immediately. Standard email/password registrations retain their separate verification and activation workflow.
+- The Render Blueprint defines three services: API, background worker and web. `autoDeploy` is disabled, so deploys are manual unless the service setting is changed.
 
 ## Verification status
 
-This handover contains source changes and test additions, but the project has not been run in this environment. Run the commands in the deployment runbook on your machine and resolve every failure before deploying. Do not enable live Korapay payments or payouts until sandbox acceptance is complete.
+The latest GitHub Actions run on `main` (20 December 2026, run #91) completed successfully for the repository CI checks. This does not replace a staging migration/drift check, live provider sandbox acceptance, browser testing on real devices or post-deploy operational checks. Do not enable live Korapay payments or payouts until sandbox acceptance is complete.
