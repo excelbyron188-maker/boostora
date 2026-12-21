@@ -3,7 +3,7 @@ import type { AccountType } from "./auth-paths";
 
 export type AuthUser = {
   id: string; firstName: string; lastName: string; username: string; email: string;
-  accountType: AccountType; status: string; emailVerifiedAt?: string | null; referralCode?: string;
+  accountType: AccountType; status: string; emailVerifiedAt?: string | null; passwordSetupRequired?: boolean; referralCode?: string;
 };
 
 export const fetchMe = () => api<AuthUser>("/api/auth/me");
