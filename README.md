@@ -2,6 +2,8 @@
 
 Boostora is a Nigerian two-sided platform where advertisers fund campaigns and earners complete social-media engagements for rewards.
 
+The current platform catalogue supports 15 named social networks: Instagram, Facebook, TikTok, YouTube, X, Snapchat, Telegram, Threads, WhatsApp, LinkedIn, Pinterest, Reddit, Twitch, Discord and WeChat. The database also retains separate `MUSIC` and `OTHER` categories for non-network or special cases.
+
 ## Project structure
 
 - `boostora-api/` — Express, TypeScript, Prisma and PostgreSQL backend; includes the dedicated background worker.
