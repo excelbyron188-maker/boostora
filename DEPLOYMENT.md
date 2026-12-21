@@ -50,7 +50,7 @@ Set these server-only variables on the API service:
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 
-Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` on the web service only after the Google client and redirect URI are configured. Google verifies the mailbox; it does not approve a Boostora account. New Google registrations are created with a verified email but remain pending Boostora activation. Existing users can link the Google identity matching their verified email. Administrator accounts cannot use this route, so administrator 2FA is not bypassed. The Google registration flow retains account type, terms acceptance and an optional referral code.
+Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` on the web service only after the Google client and redirect URI are configured. Google verifies the mailbox. A new registration through Google is activated immediately (`AccountStatus.ACTIVE`) and its verified-email session is created as part of registration; the flow retains account type, terms acceptance and an optional referral code. This is intentionally different from the standard email/password signup flow, which follows its configured verification and activation process. Existing users can link the Google identity matching their verified email, but an existing account that is pending platform activation remains pending. Administrator accounts cannot use Google sign-in, so administrator 2FA is not bypassed.
 
 For primary/backup transactional email, set the API service to:
 
@@ -83,23 +83,11 @@ Before a production deploy:
 
 Do not enable live Korapay money movement as part of a migration or domain change. Provider activation remains a separate owner-approved operation.
 
-## 3. Create the initial Prisma baseline
+## 3. Initial Prisma baseline (already committed)
 
-The baseline must be generated from `boostora-api/prisma/baseline-schema.prisma`, not copied from the current schema and not hand-written. Run from `boostora-api/` after `npm ci`:
+The repository currently contains `boostora-api/prisma/migrations/0_init/migration.sql` and `boostora-api/prisma/baseline-schema.prisma`. The baseline is the pre-Stage-2 starting point and must remain lexically before `202612140001_stage2_security`.
 
-```bash
-npm run db:baseline
-```
-
-The script runs this exact Prisma command and writes its output to `prisma/migrations/0_init/migration.sql`:
-
-```bash
-npx prisma migrate diff --from-empty --to-schema-datamodel prisma/baseline-schema.prisma --script
-```
-
-Review the generated output. It must create the core pre-Stage-2 schema, including the `User` table, and must not include Stage 2–8 additions. Commit the generated migration. Keep `0_init` lexically before `202612140001_stage2_security`.
-
-This repository checkpoint does not contain a generated `0_init/migration.sql` yet because the Prisma CLI could not be installed or run in the offline build environment. Do not create a placeholder migration. Generate it with the command above in an environment with the locked dependencies installed, then rerun static QA and Prisma validation.
+Do not regenerate, overwrite, delete or mark this migration as applied simply to clear an error. For a fresh disposable database, run `npx prisma migrate deploy` and verify the resulting schema against `prisma/schema.prisma` using the drift command in section 4. If the baseline needs to be regenerated in a future repository change, use `npm run db:baseline` from `boostora-api/` only after reviewing why the committed baseline is invalid and compare the generated SQL against the existing migration before replacing anything.
 
 ## 4. Blank database verification (staging first)
 
@@ -181,7 +169,7 @@ Then run the staging migration/diff and smoke checks. Static QA is structural on
 
 - Keep `ADMIN_2FA_REQUIRED=true`. A first administrator can sign in with password only to enrol at `/api/auth/admin/2fa/enroll` and confirm at `/api/auth/admin/2fa/confirm`; all other admin APIs remain blocked until enrolment is enabled.
 - `ALLOW_ADMIN_WITHOUT_2FA=true` is emergency-only. Production refuses 2FA-off startup unless this override is explicitly enabled, and the process logs a warning every minute while the override is active.
-- Manual deposits require a request by one administrator and a decision by a different administrator. **Release blocker:** the current high-value withdrawal payout path records `approvedById` and `payoutInitiatedById` but does not yet enforce that they differ; complete the H4 same-admin guard and its tests before production money movement. This Stage 6 handover does not claim to have completed that earlier-phase requirement.
+- Manual deposits require a request by one administrator and a decision by a different administrator. High-value withdrawal payouts enforce independent approval and payout initiation by different administrators inside the locked payout-claim transaction; stuck-payout release also requires an administrator different from both prior actors. The relevant unit and PostgreSQL integration tests are present. Keep these controls covered by CI and verify the full workflow in staging before live money movement.
 - Advertiser deposits remain held from withdrawal for `ADVERTISER_DEPOSIT_HOLD_DAYS` (default 14). Only completed deposits in the window are held; spending does not reduce the held-deposit sum.
 - Bank accounts have a 48-hour default cooling-off period and must match at least two account-holder name tokens. Password changes create a 24-hour default withdrawal hold.
 - Admin money actions require current-password confirmation in addition to admin 2FA.
@@ -198,4 +186,4 @@ Create a free Cloudflare Turnstile widget for the production web hostname. Set `
 - `UploadedFile.purpose` distinguishes `PROOF` from `SUPPORT`. New uploads receive the correct purpose at creation and attachment routes enforce it. Historical rows are backfilled only when their existing relationships identify one unambiguous purpose; ambiguous or unreferenced legacy uploads remain unclassified and must be uploaded again before attachment.
 - The admin Connections panel reports configured provider selections, Korapay mode/live switch, storage/email provider, Turnstile configuration and whether admin 2FA is required. It never returns credentials.
 
-Before launch, apply the Stage 6 migration after resolving the initial baseline prerequisite, run `npx prisma validate`, generate the client, run the API and web tests/typechecks/builds, and complete the Korapay sandbox checks. The project changes in this handover have not been run here.
+Before launch, verify the committed baseline and all incremental migrations against an empty disposable database, run the schema-drift check, then run the API and web tests/typechecks/builds and complete Korapay sandbox checks. GitHub Actions run #91 on 20 December 2026 passed the configured API and web CI jobs. CI does not prove that the production Neon database is at the expected migration level, nor does it replace staging integration tests, real-browser QA or provider sandbox acceptance.
