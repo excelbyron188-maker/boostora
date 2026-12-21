@@ -16,7 +16,7 @@ Each line records the Stage 6 remediation in this repository checkpoint. Earlier
 
 ## Verification status
 
-No tests, typechecks, builds, migrations or live provider requests have been run by this handover. Run the commands in `DEPLOYMENT.md` and inspect their output before deployment.
+GitHub Actions CI run #91 for the `main` branch (20 December 2026) completed successfully. The workflow ran API Prisma validation/generation, typecheck, unit tests and build, plus web typecheck, unit tests and build. Dependency audits are configured as report-only and do not fail the workflow. The workflow does not run against a disposable PostgreSQL service, so staging migration/drift checks, end-to-end browser testing, live email delivery checks and Korapay sandbox acceptance remain separate pre-launch requirements.
 - Enforced high-value payout dual approval inside the locked payout-claim transaction: payout initiator must differ from the recorded approver; high-value stuck-payout release also requires a different administrator from both approver and initiator (`boostora-api/src/services/korapay-payouts.ts`, `boostora-api/src/lib/payout-rules.ts`).
 - Added unit and PostgreSQL integration coverage for same-admin refusal, different-admin initiation, missing historical approver attribution, and third-admin stuck-payout resolution (`boostora-api/tests/payout-rules.test.ts`, `boostora-api/tests/integration/critical-money-flows.integration.test.ts`).
 - Corrected the admin setting description so it accurately describes the payout dual-approval rule (`boostora-api/src/lib/account-rules.ts`).

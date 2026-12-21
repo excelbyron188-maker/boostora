@@ -28,6 +28,16 @@ services:
         value: resend
       - key: RESEND_API_KEY
         sync: false
+      - key: RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_DAILY_LIMIT
+        value: "280"
+      - key: EMAIL_WORKER_BATCH
+        value: "20"
+      - key: EMAIL_MAX_ATTEMPTS
+        value: "5"
       - key: TURNSTILE_SECRET_KEY
         sync: false
       - key: EMAIL_FROM
@@ -36,22 +46,54 @@ services:
         sync: false
       - key: STORAGE_PROVIDER
         value: cloudinary
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: MAX_UPLOAD_BYTES
+        value: "2000000"
+      - key: PROOF_ORPHAN_HOURS
+        value: "24"
+      - key: CLOUDINARY_FOLDER
+        value: boostora/proofs
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: TASK_MIN_SECONDS
+        value: "10"
+      - key: TASK_START_WINDOW_MINUTES
+        value: "120"
+      - key: MAX_SUBMISSION_ATTEMPTS
+        value: "3"
+      - key: FRAUD_FAST_SECONDS
+        value: "20"
+      - key: FRAUD_VELOCITY_PER_HOUR
+        value: "15"
+      - key: FRAUD_REJECTIONS_7D
+        value: "5"
+      - key: FRAUD_SHARED_IP_USERS
+        value: "3"
       - key: KORAPAY_SECRET_KEY
         sync: false
       - key: KORAPAY_MODE
         value: test
       - key: KORAPAY_LIVE_ENABLED
         value: "false"
+      - key: KORAPAY_MIN_DEPOSIT_KOBO
+        value: "100000"
+      - key: KORAPAY_MAX_DEPOSIT_KOBO
+        value: "100000000"
+      - key: KORAPAY_CHECKOUT_TTL_MINUTES
+        value: "60"
       - key: PAYMENT_PROVIDER
         value: none
       - key: PAYOUT_PROVIDER
         value: none
+      - key: MIN_WITHDRAWAL_KOBO
+        value: "500000"
+      - key: REFUND_WINDOW_DAYS
+        value: "7"
       - key: ADVERTISER_DEPOSIT_HOLD_DAYS
         value: "14"
       - key: EARNER_FIRST_WITHDRAWAL_REVIEW
@@ -66,6 +108,12 @@ services:
         value: "100000000"
       - key: REFERRAL_MAX_COMMISSION_PER_DAY_KOBO
         value: "5000000"
+      - key: REFERRAL_EARNER_COMMISSION_BPS
+        value: "1000"
+      - key: REFERRAL_ADVERTISER_COMMISSION_BPS
+        value: "500"
+      - key: REQUIRE_VERIFIED_SOCIAL_ACCOUNT
+        value: "false"
       - key: ADMIN_2FA_REQUIRED
         value: "true"
       - key: ALLOW_ADMIN_WITHOUT_2FA
@@ -74,6 +122,14 @@ services:
         value: "24"
       - key: SUPPORT_EMAIL
         sync: false
+      - key: SUPPORT_WHATSAPP
+        sync: false
+      - key: SUPPORT_TELEGRAM
+        sync: false
+      - key: SUPPORT_HOURS
+        sync: false
+      - key: ALLOW_RENDER_TESTING
+        value: "false"
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: RUN_JOBS_IN_API
