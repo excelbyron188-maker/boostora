@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#064D2B",
     theme_color: "#064D2B",
     icons: [
-      { src: "/icons/boostora-brand.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" },
+      { src: "/icons/boostora-brand.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
   };
 }
