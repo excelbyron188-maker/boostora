@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: "Boostora", template: "%s · Boostora" },
   description: "Earn from simple social tasks, or grow your reach with real engagement.",
   applicationName: "Boostora",
-  icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/icons/boostora-brand.svg", type: "image/svg+xml" }], apple: "/icons/boostora-brand.svg" },
   appleWebApp: { capable: true, title: "Boostora", statusBarStyle: "default" },
 };
 // viewport-fit=cover lets the layouts use the safe-area padding on phones with a notch.
