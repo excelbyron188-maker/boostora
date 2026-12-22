@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Boostora">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5fb55"/><stop offset="1" stop-color="#a8e943"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08d65a"/><stop offset=".42" stop-color="#087d48"/><stop offset="1" stop-color="#003f2b"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#14ed69"/><stop offset="1" stop-color="#75ff4b"/></linearGradient>
+    <linearGradient id="arrow" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#52e900"/><stop offset=".55" stop-color="#a9ff18"/><stop offset="1" stop-color="#e0ff68"/></linearGradient>
+    <clipPath id="tileClip"><rect width="512" height="512" rx="104"/></clipPath>
+  </defs>
+  <g clip-path="url(#tileClip)">
+    <rect width="512" height="512" fill="url(#tile)"/>
+    <path fill="url(#body)" fill-rule="evenodd" d="M132 72h171c104 0 157 48 157 128 0 48-24 81-67 99 52 15 82 55 82 111 0 78-57 118-160 118H132V72zm103 80v104h71c37 0 57-18 57-52 0-35-20-52-59-52h-69zm0 184v96h81c43 0 65-16 65-48 0-32-22-48-66-48h-80z"/>
+    <path d="M136 84h166c83 0 132 34 147 91-25-35-64-48-119-48H218l-73 263-18 17 5-323z" fill="url(#shine)" opacity=".18"/>
+    <path d="M62 420c77-83 178-139 293-183l-38-23 139-45-43 138-22-38C278 323 167 371 62 420z" fill="#003e29" opacity=".42" transform="translate(0 9)"/>
+    <path d="M62 420c77-83 178-139 293-183l-38-23 139-45-43 138-22-38C278 323 167 371 62 420z" fill="url(#arrow)"/>
+    <path d="M62 420c91-76 181-121 282-157l-27-17 139-77-43 138-22-38C278 323 167 371 62 420z" fill="#efff9b" opacity=".22"/>
+  </g>
+</svg>
